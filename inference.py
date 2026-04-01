@@ -10,7 +10,7 @@ sys.path.append('/home/zhuqi/lyd/UHDformer-main')
 sys.path.append('/home/zhuqi/lyd/UHDformer-main/basicsr')
 import numpy as np
 from basicsr.utils import img2tensor, tensor2img, imwrite
-from basicsr.archs.femasr_arch import FeMaSRNet
+#from basicsr.archs.femasr_arch import FeMaSRNet
 # from basicsr.archs.SAFMN_arch import SAFMN
 # from basicsr.archs.SAFMN2_arch import SAFMN2
 
@@ -149,10 +149,17 @@ def test_tile(model, input, tile_size=512, tile_pad=16):
             tile_idx = y * tiles_x + x + 1
             input_tile = input[:, :, input_start_y_pad:input_end_y_pad, input_start_x_pad:input_end_x_pad]
 
+            # Pad tile to a valid size for the network (avoid odd shapes at borders).
+            tile_h, tile_w = input_tile.shape[2], input_tile.shape[3]
+            input_tile = check_image_size(input_tile, window_size=128)
+
             # upscale tile
             output_tile = model(input_tile)
-            # print(output_tile.size())
-
+            if isinstance(output_tile, (list, tuple)):
+                output_tile = output_tile[0]
+            # Crop back to original tile size (before padding)
+            output_tile = output_tile[:, :, :tile_h, :tile_w]
+            
             # output tile area on total image
             output_start_x = input_start_x 
             output_end_x = input_end_x 
@@ -190,10 +197,10 @@ def main():
     #                     default='/data_8T1/wangcong/dataset/real-world-images/real-input',
     #                     help='groundtruth image')
     parser.add_argument('-i', '--input', type=str,
-                        default='/data/liuyidi/nitre_2023_dehaze/data_dehaze/UHD_noise/test',
+                        default='/root/autodl-tmp/lbh/dataset/UHD_snow/test/input',
                         help='Input image or folder')
     parser.add_argument('-g', '--gt', type=str,
-                        default='/data/liuyidi/nitre_2023_dehaze/data_dehaze/UHD_LL/testing_set/gt',
+                        default='/root/autodl-tmp/lbh/dataset/UHD_snow/test/gt',
                         help='groundtruth image')
     # parser.add_argument('-i', '--input', type=str,
     #                     default='/data_8T1/wangcong/dataset/LOLdataset/eval15/low',
@@ -207,7 +214,7 @@ def main():
     parser.add_argument('-w', '--weight', type=str,
                         default='/home/zhuqi/lyd/UHDformer-main/experiments/SAF_adapter_kl8/models/net_g_latest.pth',
                         help='path for model weights')
-    parser.add_argument('-o', '--output', type=str, default='/data/liuyidi/nitre_2023_dehaze/data_dehaze/UHD_noise/test_noise_50', help='Output folder')
+    parser.add_argument('-o', '--output', type=str, default='/root/autodl-tmp/lbh/output', help='Output folder')
     parser.add_argument('-s', '--out_scale', type=int, default=1, help='The final upsampling scale of the image')
     parser.add_argument('-c', '--config', type=str,default='/code/UHDformer-main/options/adapter/dwt_kl8.yml', help='path to the config file')
     parser.add_argument('--suffix', type=str, default='', help='Suffix of the restored image')
@@ -238,9 +245,17 @@ def main():
     if config['train'].get('ema_decay', None):
         a = torch.load(enhance_weight_path)
         print(a.keys())
-        EnhanceNet.load_state_dict(torch.load(enhance_weight_path)['params'], strict=True)
+        ckpt = torch.load(enhance_weight_path)['params']
+        has_gate = any(k.startswith('gate_res.') for k in ckpt.keys())
+        EnhanceNet.load_state_dict(ckpt, strict=False)
+        EnhanceNet.use_gate = has_gate
     else:
-        EnhanceNet.load_state_dict(torch.load(enhance_weight_path)['params'], strict=True)
+        ckpt = torch.load(enhance_weight_path)['params']
+        has_gate = any(k.startswith('gate_res.') for k in ckpt.keys())
+        EnhanceNet.load_state_dict(ckpt, strict=False)
+        EnhanceNet.use_gate = has_gate
+    if not has_gate:
+        print("[INFO] Baseline pth detected: GatedResidual disabled")
     EnhanceNet.eval()
     print_network(EnhanceNet)
     os.makedirs(args.output, exist_ok=True)

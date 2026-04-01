@@ -1,0 +1,195 @@
+# GENERATE TIME: Mon Mar 30 09:07:22 2026
+# CMD:
+# /root/lbh/UHD-processer/basicsr/train_fgt.py -opt /root/lbh/UHD-processer/weight/six_deg/train_6d_local.yml
+
+# 自动生成 - 请勿手动修改此文件
+name: uhd_processor_6d_gated_residual_v2
+model_type: FeMaSRModel
+scale: &upscale 1
+num_gpu: 1
+manual_seed: 42
+
+datasets:
+  train:
+    name: General_Image_Train
+    type: mutiPairedcropImageDataset
+    data_file_dir: /root/lbh/UHD-processer/data_list/
+    io_backend:
+      type: disk
+    de_type: ['denoise_50', 'derain', 'dehaze', 'deblur', 'enhance', 'snow']
+    de_type_scale: [1, 1, 1, 1, 1, 1]
+    denoise_dir: /root/autodl-tmp/lbh/dataset/UHD_noise/tarin/
+    bulr_dir: /root/autodl-tmp/lbh/dataset/UHD_deblur/train/
+    enhance_dir: /root/autodl-tmp/lbh/dataset/UHD_LL/training_set/
+    dehaze_dir: /root/autodl-tmp/lbh/dataset/UHD_haze/train/
+    derain_dir: /root/autodl-tmp/lbh/dataset/UHD_rain/train/
+    snow_dir: /root/autodl-tmp/lbh/dataset/UHD_snow/train/
+    gt_size: 1024
+    use_resize_crop: False
+    use_flip: False
+    use_rot: False
+    use_shuffle: true
+    geometric_augs: True
+    batch_size_per_gpu: &bsz 2
+    num_worker_per_gpu: 12
+    dataset_enlarge_ratio: 1
+    prefetch_mode: cpu
+    num_prefetch_queue: *bsz
+    iters: [60000, 60000, 60000]
+    mini_batch_sizes: [2, 2, 2]
+
+  val:
+    name: LL
+    type: PairedImageDataset
+    dataroot_gt: /root/autodl-tmp/lbh/dataset/UHD_LL/testing_set/gt
+    dataroot_lq: /root/autodl-tmp/lbh/dataset/UHD_LL/testing_set/input
+    gt_size: 0
+    io_backend:
+      type: disk
+    use_resize_crop: False
+    use_flip: False
+    use_rot: False
+
+  val_2:
+    name: deblur
+    type: PairedImageDataset
+    dataroot_gt: /root/autodl-tmp/lbh/dataset/UHD_deblur/test/gt300
+    dataroot_lq: /root/autodl-tmp/lbh/dataset/UHD_deblur/test/input300
+    gt_size: 0
+    io_backend:
+      type: disk
+    use_resize_crop: False
+    use_flip: False
+    use_rot: False
+
+  val_3:
+    name: hazy
+    type: PairedImageDataset
+    dataroot_gt: /root/autodl-tmp/lbh/dataset/UHD_haze/test/gt
+    dataroot_lq: /root/autodl-tmp/lbh/dataset/UHD_haze/test/input
+    gt_size: 0
+    io_backend:
+      type: disk
+    use_resize_crop: False
+    use_flip: False
+    use_rot: False
+
+  val_4:
+    name: denoise_50
+    type: PairedImageDataset
+    dataroot_gt: /root/autodl-tmp/lbh/dataset/UHD_noise/test/
+    dataroot_lq: /root/autodl-tmp/lbh/dataset/UHD_noise/test_noise_50/
+    gt_size: 0
+    io_backend:
+      type: disk
+    use_resize_crop: False
+    use_flip: False
+    use_rot: False
+
+  val_5:
+    name: derain
+    type: PairedImageDataset
+    dataroot_gt: /root/autodl-tmp/lbh/dataset/UHD_rain/test/target
+    dataroot_lq: /root/autodl-tmp/lbh/dataset/UHD_rain/test/input
+    gt_size: 0
+    io_backend:
+      type: disk
+    use_resize_crop: False
+    use_flip: False
+    use_rot: False
+
+  val_6:
+    name: snow
+    type: PairedImageDataset
+    dataroot_gt: /root/autodl-tmp/lbh/dataset/UHD_snow/test/gt
+    dataroot_lq: /root/autodl-tmp/lbh/dataset/UHD_snow/test/input
+    gt_size: 0
+    io_backend:
+      type: disk
+    use_resize_crop: False
+    use_flip: False
+    use_rot: False
+
+network_g:
+  type: dwt_aio28
+  dim: 16
+  dwt_dim: 3
+  deg_num: 6
+  n_blocks: [8, 6, 4, 2]
+  rank: [8, 6, 4]
+  rank_scale: [1, 0.8, 0.6, 0.8, 0.8, 1]
+  ffn_scale: 2.0
+  upscaling_factor: 4
+  num_heads: 3
+  vae_weight: /root/lbh/UHD-processer/weight/six_deg/VAE_6d.pth
+  cls_weight: /root/lbh/UHD-processer/weight/six_deg/cls_6d.pth
+  prompt_scale: 4
+  config: /root/lbh/UHD-processer/weight/six_deg/VAE_6d.yml
+  sample: True
+
+network_d:
+  type: UNetDiscriminatorSN
+  num_in_ch: 3
+
+path:
+  pretrain_network_g: /root/lbh/UHD-processer/weight/six_deg/6d_UHDprocessor_baseline.pth
+  param_key: params
+  strict_load: false
+  resume_state: ~
+
+train:
+  optim_g:
+    type: AdamW
+    lr: !!float 4e-4
+    weight_decay: !!float 1e-3
+    betas: [0.9, 0.99]
+
+  scheduler:
+    type: CosineAnnealingRestartCyclicLR
+    periods: [1000, 180000]
+    restart_weights: [1, 1]
+    eta_mins: [0.0004, 0.00001]
+
+  total_iter: 180000
+  warmup_iter: -1
+
+  pixel_opt:
+    type: L1Loss
+    loss_weight: 1.0
+    reduction: mean
+
+  fft_opt:
+    type: FFTLoss
+    loss_weight: !!float 0.1
+
+  # Gated Residual 熵正则权重（0 = 禁用）
+  gate_reg_weight: !!float 0.01
+
+val:
+  val_freq: !!float 6e4
+  save_img: False
+  key_metric: ssim
+  metrics:
+    psnr:
+      type: psnr
+      crop_border: 4
+      test_y_channel: true
+    ssim:
+      type: ssim
+      crop_border: 4
+      test_y_channel: true
+
+logger:
+  print_freq: 100
+  save_checkpoint_freq: !!float 6e4
+  save_latest_freq: !!float 3000
+  show_tf_imgs_freq: !!float 5000
+  use_tb_logger: true
+  wandb:
+    project: ~
+    resume_id: ~
+
+dist_params:
+  backend: nccl
+  port: 29500
+find_unused_parameters: true

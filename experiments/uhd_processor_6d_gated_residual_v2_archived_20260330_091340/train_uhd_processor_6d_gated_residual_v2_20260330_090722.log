@@ -1,0 +1,1134 @@
+2026-03-30 09:07:22,707 INFO: 
+Version Information: 
+	PyTorch: 2.12.0.dev20260317+cu128
+	TorchVision: 0.26.0.dev20260317+cu128
+2026-03-30 09:07:22,707 INFO: 
+  name: uhd_processor_6d_gated_residual_v2
+  model_type: FeMaSRModel
+  scale: 1
+  num_gpu: 1
+  manual_seed: 42
+  datasets:[
+    train:[
+      name: General_Image_Train
+      type: mutiPairedcropImageDataset
+      data_file_dir: /root/lbh/UHD-processer/data_list/
+      io_backend:[
+        type: disk
+      ]
+      de_type: ['denoise_50', 'derain', 'dehaze', 'deblur', 'enhance', 'snow']
+      de_type_scale: [1, 1, 1, 1, 1, 1]
+      denoise_dir: /root/autodl-tmp/lbh/dataset/UHD_noise/tarin/
+      bulr_dir: /root/autodl-tmp/lbh/dataset/UHD_deblur/train/
+      enhance_dir: /root/autodl-tmp/lbh/dataset/UHD_LL/training_set/
+      dehaze_dir: /root/autodl-tmp/lbh/dataset/UHD_haze/train/
+      derain_dir: /root/autodl-tmp/lbh/dataset/UHD_rain/train/
+      snow_dir: /root/autodl-tmp/lbh/dataset/UHD_snow/train/
+      gt_size: 1024
+      use_resize_crop: False
+      use_flip: False
+      use_rot: False
+      use_shuffle: True
+      geometric_augs: True
+      batch_size_per_gpu: 2
+      num_worker_per_gpu: 12
+      dataset_enlarge_ratio: 1
+      prefetch_mode: cpu
+      num_prefetch_queue: 2
+      iters: [60000, 60000, 60000]
+      mini_batch_sizes: [2, 2, 2]
+      phase: train
+      scale: 1
+    ]
+    val:[
+      name: LL
+      type: PairedImageDataset
+      dataroot_gt: /root/autodl-tmp/lbh/dataset/UHD_LL/testing_set/gt
+      dataroot_lq: /root/autodl-tmp/lbh/dataset/UHD_LL/testing_set/input
+      gt_size: 0
+      io_backend:[
+        type: disk
+      ]
+      use_resize_crop: False
+      use_flip: False
+      use_rot: False
+      phase: val
+      scale: 1
+    ]
+    val_2:[
+      name: deblur
+      type: PairedImageDataset
+      dataroot_gt: /root/autodl-tmp/lbh/dataset/UHD_deblur/test/gt300
+      dataroot_lq: /root/autodl-tmp/lbh/dataset/UHD_deblur/test/input300
+      gt_size: 0
+      io_backend:[
+        type: disk
+      ]
+      use_resize_crop: False
+      use_flip: False
+      use_rot: False
+      phase: val
+      scale: 1
+    ]
+    val_3:[
+      name: hazy
+      type: PairedImageDataset
+      dataroot_gt: /root/autodl-tmp/lbh/dataset/UHD_haze/test/gt
+      dataroot_lq: /root/autodl-tmp/lbh/dataset/UHD_haze/test/input
+      gt_size: 0
+      io_backend:[
+        type: disk
+      ]
+      use_resize_crop: False
+      use_flip: False
+      use_rot: False
+      phase: val
+      scale: 1
+    ]
+    val_4:[
+      name: denoise_50
+      type: PairedImageDataset
+      dataroot_gt: /root/autodl-tmp/lbh/dataset/UHD_noise/test/
+      dataroot_lq: /root/autodl-tmp/lbh/dataset/UHD_noise/test_noise_50/
+      gt_size: 0
+      io_backend:[
+        type: disk
+      ]
+      use_resize_crop: False
+      use_flip: False
+      use_rot: False
+      phase: val
+      scale: 1
+    ]
+    val_5:[
+      name: derain
+      type: PairedImageDataset
+      dataroot_gt: /root/autodl-tmp/lbh/dataset/UHD_rain/test/target
+      dataroot_lq: /root/autodl-tmp/lbh/dataset/UHD_rain/test/input
+      gt_size: 0
+      io_backend:[
+        type: disk
+      ]
+      use_resize_crop: False
+      use_flip: False
+      use_rot: False
+      phase: val
+      scale: 1
+    ]
+    val_6:[
+      name: snow
+      type: PairedImageDataset
+      dataroot_gt: /root/autodl-tmp/lbh/dataset/UHD_snow/test/gt
+      dataroot_lq: /root/autodl-tmp/lbh/dataset/UHD_snow/test/input
+      gt_size: 0
+      io_backend:[
+        type: disk
+      ]
+      use_resize_crop: False
+      use_flip: False
+      use_rot: False
+      phase: val
+      scale: 1
+    ]
+  ]
+  network_g:[
+    type: dwt_aio28
+    dim: 16
+    dwt_dim: 3
+    deg_num: 6
+    n_blocks: [8, 6, 4, 2]
+    rank: [8, 6, 4]
+    rank_scale: [1, 0.8, 0.6, 0.8, 0.8, 1]
+    ffn_scale: 2.0
+    upscaling_factor: 4
+    num_heads: 3
+    vae_weight: /root/lbh/UHD-processer/weight/six_deg/VAE_6d.pth
+    cls_weight: /root/lbh/UHD-processer/weight/six_deg/cls_6d.pth
+    prompt_scale: 4
+    config: /root/lbh/UHD-processer/weight/six_deg/VAE_6d.yml
+    sample: True
+  ]
+  network_d:[
+    type: UNetDiscriminatorSN
+    num_in_ch: 3
+  ]
+  path:[
+    pretrain_network_g: /root/lbh/UHD-processer/weight/six_deg/6d_UHDprocessor_baseline.pth
+    param_key: params
+    strict_load: False
+    resume_state: None
+    experiments_root: /root/lbh/UHD-processer/experiments/uhd_processor_6d_gated_residual_v2
+    models: /root/lbh/UHD-processer/experiments/uhd_processor_6d_gated_residual_v2/models
+    training_states: /root/lbh/UHD-processer/experiments/uhd_processor_6d_gated_residual_v2/training_states
+    log: /root/lbh/UHD-processer/experiments/uhd_processor_6d_gated_residual_v2
+    visualization: /root/lbh/UHD-processer/experiments/uhd_processor_6d_gated_residual_v2/visualization
+  ]
+  train:[
+    optim_g:[
+      type: AdamW
+      lr: 0.0004
+      weight_decay: 0.001
+      betas: [0.9, 0.99]
+    ]
+    scheduler:[
+      type: CosineAnnealingRestartCyclicLR
+      periods: [1000, 180000]
+      restart_weights: [1, 1]
+      eta_mins: [0.0004, 1e-05]
+    ]
+    total_iter: 180000
+    warmup_iter: -1
+    pixel_opt:[
+      type: L1Loss
+      loss_weight: 1.0
+      reduction: mean
+    ]
+    fft_opt:[
+      type: FFTLoss
+      loss_weight: 0.1
+    ]
+    gate_reg_weight: 0.01
+  ]
+  val:[
+    val_freq: 60000.0
+    save_img: False
+    key_metric: ssim
+    metrics:[
+      psnr:[
+        type: psnr
+        crop_border: 4
+        test_y_channel: True
+      ]
+      ssim:[
+        type: ssim
+        crop_border: 4
+        test_y_channel: True
+      ]
+    ]
+  ]
+  logger:[
+    print_freq: 100
+    save_checkpoint_freq: 60000.0
+    save_latest_freq: 3000.0
+    show_tf_imgs_freq: 5000.0
+    use_tb_logger: True
+    wandb:[
+      project: None
+      resume_id: None
+    ]
+  ]
+  dist_params:[
+    backend: nccl
+    port: 29500
+  ]
+  find_unused_parameters: True
+  dist: False
+  rank: 0
+  world_size: 1
+  auto_resume: True
+  is_train: True
+  root_path: /root/lbh/UHD-processer
+
+2026-03-30 09:07:22,751 INFO: Dataset mutiPairedcropImageDataset - General_Image_Train is created.
+2026-03-30 09:07:22,751 INFO: Use cpu prefetch dataloader: num_prefetch_queue = 2
+2026-03-30 09:07:22,751 INFO: Training statistics:
+	Number of train images: 12254
+	Dataset enlarge ratio: 1
+	Batch size per gpu: 2
+	World size (gpu number): 1
+	Require iter number per epoch: 6127
+	Total epochs: 30; iters: 180000.
+2026-03-30 09:07:22,754 INFO: Dataset PairedImageDataset - LL is created.
+2026-03-30 09:07:22,754 INFO: Number of val images/folders in LL: 150
+2026-03-30 09:07:22,759 INFO: Dataset PairedImageDataset - deblur is created.
+2026-03-30 09:07:22,759 INFO: Number of val images/folders in deblur: 300
+2026-03-30 09:07:22,762 INFO: Dataset PairedImageDataset - hazy is created.
+2026-03-30 09:07:22,763 INFO: Number of val images/folders in hazy: 231
+2026-03-30 09:07:22,770 INFO: Dataset PairedImageDataset - denoise_50 is created.
+2026-03-30 09:07:22,771 INFO: Number of val images/folders in denoise_50: 500
+2026-03-30 09:07:22,779 INFO: Dataset PairedImageDataset - derain is created.
+2026-03-30 09:07:22,779 INFO: Number of val images/folders in derain: 500
+2026-03-30 09:07:22,782 INFO: Dataset PairedImageDataset - snow is created.
+2026-03-30 09:07:22,782 INFO: Number of val images/folders in snow: 200
+2026-03-30 09:07:23,191 INFO: Network [dwt_aio28] is created.
+2026-03-30 09:07:23,488 INFO: Loading net_g from /root/lbh/UHD-processer/weight/six_deg/6d_UHDprocessor_baseline.pth
+2026-03-30 09:07:23,591 INFO: Loading dwt_aio28 model from /root/lbh/UHD-processer/weight/six_deg/6d_UHDprocessor_baseline.pth, with param key: [params].
+2026-03-30 09:07:23,628 WARNING: Current net - loaded net:
+2026-03-30 09:07:23,628 WARNING:   gate_res.gate.0.bias
+2026-03-30 09:07:23,628 WARNING:   gate_res.gate.0.weight
+2026-03-30 09:07:23,628 WARNING:   gate_res.gate.2.bias
+2026-03-30 09:07:23,628 WARNING:   gate_res.gate.2.weight
+2026-03-30 09:07:23,628 WARNING:   gate_res.gate.4.bias
+2026-03-30 09:07:23,628 WARNING:   gate_res.gate.4.weight
+2026-03-30 09:07:23,628 WARNING: Loaded net - current net:
+2026-03-30 09:07:23,663 INFO: Loss [L1Loss] is created.
+2026-03-30 09:07:23,664 INFO: Loss [FFTLoss] is created.
+2026-03-30 09:07:23,664 WARNING: Params wt_filter will not be optimized.
+2026-03-30 09:07:23,664 WARNING: Params iwt_filter will not be optimized.
+2026-03-30 09:07:23,664 WARNING: Params vae.encoder.conv_in.weight will not be optimized.
+2026-03-30 09:07:23,664 WARNING: Params vae.encoder.conv_in.bias will not be optimized.
+2026-03-30 09:07:23,664 WARNING: Params vae.encoder.adapters.0.wtblock.wt_filter will not be optimized.
+2026-03-30 09:07:23,664 WARNING: Params vae.encoder.adapters.1.wtblock.wt_filter will not be optimized.
+2026-03-30 09:07:23,664 WARNING: Params vae.encoder.adapters.2.wtblock.wt_filter will not be optimized.
+2026-03-30 09:07:23,664 WARNING: Params vae.encoder.down.0.block.0.norm1.weight will not be optimized.
+2026-03-30 09:07:23,664 WARNING: Params vae.encoder.down.0.block.0.norm1.bias will not be optimized.
+2026-03-30 09:07:23,664 WARNING: Params vae.encoder.down.0.block.0.splitconv1.weight will not be optimized.
+2026-03-30 09:07:23,664 WARNING: Params vae.encoder.down.0.block.0.splitconv1.bias will not be optimized.
+2026-03-30 09:07:23,664 WARNING: Params vae.encoder.down.0.block.0.splitconv2.weight will not be optimized.
+2026-03-30 09:07:23,664 WARNING: Params vae.encoder.down.0.block.0.splitconv2.bias will not be optimized.
+2026-03-30 09:07:23,664 WARNING: Params vae.encoder.down.0.block.0.conv1.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,664 WARNING: Params vae.encoder.down.0.block.0.conv1.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,664 WARNING: Params vae.encoder.down.0.block.0.conv1.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,664 WARNING: Params vae.encoder.down.0.block.0.conv1.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,664 WARNING: Params vae.encoder.down.0.block.0.norm2.weight will not be optimized.
+2026-03-30 09:07:23,664 WARNING: Params vae.encoder.down.0.block.0.norm2.bias will not be optimized.
+2026-03-30 09:07:23,664 WARNING: Params vae.encoder.down.0.block.0.conv2.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,664 WARNING: Params vae.encoder.down.0.block.0.conv2.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,664 WARNING: Params vae.encoder.down.0.block.0.conv2.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,664 WARNING: Params vae.encoder.down.0.block.0.conv2.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,664 WARNING: Params vae.encoder.down.0.block.0.mergeconv.weight will not be optimized.
+2026-03-30 09:07:23,664 WARNING: Params vae.encoder.down.0.block.0.mergeconv.bias will not be optimized.
+2026-03-30 09:07:23,664 WARNING: Params vae.encoder.down.0.block.0.ampconv0.0.weight will not be optimized.
+2026-03-30 09:07:23,664 WARNING: Params vae.encoder.down.0.block.0.ampconv0.0.bias will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.0.block.0.ampconv0.2.weight will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.0.block.0.ampconv0.2.bias will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.0.block.0.ampconv.0.weight will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.0.block.0.ampconv.0.bias will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.0.block.0.ampconv.2.weight will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.0.block.0.ampconv.2.bias will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.0.block.1.norm1.weight will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.0.block.1.norm1.bias will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.0.block.1.splitconv1.weight will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.0.block.1.splitconv1.bias will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.0.block.1.splitconv2.weight will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.0.block.1.splitconv2.bias will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.0.block.1.conv1.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.0.block.1.conv1.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.0.block.1.conv1.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.0.block.1.conv1.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.0.block.1.norm2.weight will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.0.block.1.norm2.bias will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.0.block.1.conv2.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.0.block.1.conv2.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.0.block.1.conv2.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.0.block.1.conv2.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.0.block.1.mergeconv.weight will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.0.block.1.mergeconv.bias will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.0.block.1.ampconv0.0.weight will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.0.block.1.ampconv0.0.bias will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.0.block.1.ampconv0.2.weight will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.0.block.1.ampconv0.2.bias will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.0.block.1.ampconv.0.weight will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.0.block.1.ampconv.0.bias will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.0.block.1.ampconv.2.weight will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.0.block.1.ampconv.2.bias will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.0.downsample.conv.weight will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.0.downsample.conv.bias will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.1.block.0.norm1.weight will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.1.block.0.norm1.bias will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.1.block.0.splitconv1.weight will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.1.block.0.splitconv1.bias will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.1.block.0.splitconv2.weight will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.1.block.0.splitconv2.bias will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.1.block.0.conv1.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.1.block.0.conv1.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.1.block.0.conv1.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.1.block.0.conv1.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.1.block.0.norm2.weight will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.1.block.0.norm2.bias will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.1.block.0.conv2.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.1.block.0.conv2.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.1.block.0.conv2.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.1.block.0.conv2.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.1.block.0.mergeconv.weight will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.1.block.0.mergeconv.bias will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.1.block.0.ampconv0.0.weight will not be optimized.
+2026-03-30 09:07:23,665 WARNING: Params vae.encoder.down.1.block.0.ampconv0.0.bias will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.1.block.0.ampconv0.2.weight will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.1.block.0.ampconv0.2.bias will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.1.block.0.ampconv.0.weight will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.1.block.0.ampconv.0.bias will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.1.block.0.ampconv.2.weight will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.1.block.0.ampconv.2.bias will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.1.block.0.nin_shortcut.weight will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.1.block.0.nin_shortcut.bias will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.1.block.1.norm1.weight will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.1.block.1.norm1.bias will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.1.block.1.splitconv1.weight will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.1.block.1.splitconv1.bias will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.1.block.1.splitconv2.weight will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.1.block.1.splitconv2.bias will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.1.block.1.conv1.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.1.block.1.conv1.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.1.block.1.conv1.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.1.block.1.conv1.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.1.block.1.norm2.weight will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.1.block.1.norm2.bias will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.1.block.1.conv2.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.1.block.1.conv2.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.1.block.1.conv2.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.1.block.1.conv2.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.1.block.1.mergeconv.weight will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.1.block.1.mergeconv.bias will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.1.block.1.ampconv0.0.weight will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.1.block.1.ampconv0.0.bias will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.1.block.1.ampconv0.2.weight will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.1.block.1.ampconv0.2.bias will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.1.block.1.ampconv.0.weight will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.1.block.1.ampconv.0.bias will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.1.block.1.ampconv.2.weight will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.1.block.1.ampconv.2.bias will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.1.downsample.conv.weight will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.1.downsample.conv.bias will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.2.block.0.norm1.weight will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.2.block.0.norm1.bias will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.2.block.0.splitconv1.weight will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.2.block.0.splitconv1.bias will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.2.block.0.splitconv2.weight will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.2.block.0.splitconv2.bias will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.2.block.0.conv1.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.2.block.0.conv1.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.2.block.0.conv1.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.2.block.0.conv1.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.2.block.0.norm2.weight will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.2.block.0.norm2.bias will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.2.block.0.conv2.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.2.block.0.conv2.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.2.block.0.conv2.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.2.block.0.conv2.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.2.block.0.mergeconv.weight will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.2.block.0.mergeconv.bias will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.2.block.0.ampconv0.0.weight will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.2.block.0.ampconv0.0.bias will not be optimized.
+2026-03-30 09:07:23,666 WARNING: Params vae.encoder.down.2.block.0.ampconv0.2.weight will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.block.0.ampconv0.2.bias will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.block.0.ampconv.0.weight will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.block.0.ampconv.0.bias will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.block.0.ampconv.2.weight will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.block.0.ampconv.2.bias will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.block.0.nin_shortcut.weight will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.block.0.nin_shortcut.bias will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.block.1.norm1.weight will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.block.1.norm1.bias will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.block.1.splitconv1.weight will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.block.1.splitconv1.bias will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.block.1.splitconv2.weight will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.block.1.splitconv2.bias will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.block.1.conv1.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.block.1.conv1.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.block.1.conv1.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.block.1.conv1.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.block.1.norm2.weight will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.block.1.norm2.bias will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.block.1.conv2.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.block.1.conv2.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.block.1.conv2.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.block.1.conv2.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.block.1.mergeconv.weight will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.block.1.mergeconv.bias will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.block.1.ampconv0.0.weight will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.block.1.ampconv0.0.bias will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.block.1.ampconv0.2.weight will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.block.1.ampconv0.2.bias will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.block.1.ampconv.0.weight will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.block.1.ampconv.0.bias will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.block.1.ampconv.2.weight will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.block.1.ampconv.2.bias will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.attn.0.norm1.body.weight will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.attn.0.norm1.body.bias will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.attn.0.attn.temperature will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.attn.0.attn.qkv.weight will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.attn.0.attn.qkv_dwconv.weight will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.attn.0.attn.project_out.weight will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.attn.0.norm2.body.weight will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.attn.0.norm2.body.bias will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.attn.0.ffn.project_in.weight will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.attn.0.ffn.dwconv.weight will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.attn.0.ffn.project_out.weight will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.attn.1.norm1.body.weight will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.attn.1.norm1.body.bias will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.attn.1.attn.temperature will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.attn.1.attn.qkv.weight will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.attn.1.attn.qkv_dwconv.weight will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.attn.1.attn.project_out.weight will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.attn.1.norm2.body.weight will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.attn.1.norm2.body.bias will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.attn.1.ffn.project_in.weight will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.attn.1.ffn.dwconv.weight will not be optimized.
+2026-03-30 09:07:23,667 WARNING: Params vae.encoder.down.2.attn.1.ffn.project_out.weight will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.2.downsample.conv.weight will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.2.downsample.conv.bias will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.0.norm1.weight will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.0.norm1.bias will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.0.splitconv1.weight will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.0.splitconv1.bias will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.0.splitconv2.weight will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.0.splitconv2.bias will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.0.conv1.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.0.conv1.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.0.conv1.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.0.conv1.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.0.norm2.weight will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.0.norm2.bias will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.0.conv2.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.0.conv2.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.0.conv2.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.0.conv2.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.0.mergeconv.weight will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.0.mergeconv.bias will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.0.ampconv0.0.weight will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.0.ampconv0.0.bias will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.0.ampconv0.2.weight will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.0.ampconv0.2.bias will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.0.ampconv.0.weight will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.0.ampconv.0.bias will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.0.ampconv.2.weight will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.0.ampconv.2.bias will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.1.norm1.weight will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.1.norm1.bias will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.1.splitconv1.weight will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.1.splitconv1.bias will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.1.splitconv2.weight will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.1.splitconv2.bias will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.1.conv1.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.1.conv1.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.1.conv1.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.1.conv1.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.1.norm2.weight will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.1.norm2.bias will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.1.conv2.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.1.conv2.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.1.conv2.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.1.conv2.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.1.mergeconv.weight will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.1.mergeconv.bias will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.1.ampconv0.0.weight will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.1.ampconv0.0.bias will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.1.ampconv0.2.weight will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.1.ampconv0.2.bias will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.1.ampconv.0.weight will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.1.ampconv.0.bias will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.1.ampconv.2.weight will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.block.1.ampconv.2.bias will not be optimized.
+2026-03-30 09:07:23,668 WARNING: Params vae.encoder.down.3.attn.0.norm1.body.weight will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.down.3.attn.0.norm1.body.bias will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.down.3.attn.0.attn.temperature will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.down.3.attn.0.attn.qkv.weight will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.down.3.attn.0.attn.qkv_dwconv.weight will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.down.3.attn.0.attn.project_out.weight will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.down.3.attn.0.norm2.body.weight will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.down.3.attn.0.norm2.body.bias will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.down.3.attn.0.ffn.project_in.weight will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.down.3.attn.0.ffn.dwconv.weight will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.down.3.attn.0.ffn.project_out.weight will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.down.3.attn.1.norm1.body.weight will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.down.3.attn.1.norm1.body.bias will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.down.3.attn.1.attn.temperature will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.down.3.attn.1.attn.qkv.weight will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.down.3.attn.1.attn.qkv_dwconv.weight will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.down.3.attn.1.attn.project_out.weight will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.down.3.attn.1.norm2.body.weight will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.down.3.attn.1.norm2.body.bias will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.down.3.attn.1.ffn.project_in.weight will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.down.3.attn.1.ffn.dwconv.weight will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.down.3.attn.1.ffn.project_out.weight will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.mid.block_1.norm1.weight will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.mid.block_1.norm1.bias will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.mid.block_1.splitconv1.weight will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.mid.block_1.splitconv1.bias will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.mid.block_1.splitconv2.weight will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.mid.block_1.splitconv2.bias will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.mid.block_1.conv1.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.mid.block_1.conv1.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.mid.block_1.conv1.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.mid.block_1.conv1.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.mid.block_1.norm2.weight will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.mid.block_1.norm2.bias will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.mid.block_1.conv2.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.mid.block_1.conv2.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.mid.block_1.conv2.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.mid.block_1.conv2.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.mid.block_1.mergeconv.weight will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.mid.block_1.mergeconv.bias will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.mid.block_1.ampconv0.0.weight will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.mid.block_1.ampconv0.0.bias will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.mid.block_1.ampconv0.2.weight will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.mid.block_1.ampconv0.2.bias will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.mid.block_1.ampconv.0.weight will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.mid.block_1.ampconv.0.bias will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.mid.block_1.ampconv.2.weight will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.mid.block_1.ampconv.2.bias will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.mid.attn_1.norm1.body.weight will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.mid.attn_1.norm1.body.bias will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.mid.attn_1.attn.temperature will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.mid.attn_1.attn.qkv.weight will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.mid.attn_1.attn.qkv_dwconv.weight will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.mid.attn_1.attn.project_out.weight will not be optimized.
+2026-03-30 09:07:23,669 WARNING: Params vae.encoder.mid.attn_1.norm2.body.weight will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.encoder.mid.attn_1.norm2.body.bias will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.encoder.mid.attn_1.ffn.project_in.weight will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.encoder.mid.attn_1.ffn.dwconv.weight will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.encoder.mid.attn_1.ffn.project_out.weight will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.encoder.mid.block_2.norm1.weight will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.encoder.mid.block_2.norm1.bias will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.encoder.mid.block_2.splitconv1.weight will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.encoder.mid.block_2.splitconv1.bias will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.encoder.mid.block_2.splitconv2.weight will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.encoder.mid.block_2.splitconv2.bias will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.encoder.mid.block_2.conv1.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.encoder.mid.block_2.conv1.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.encoder.mid.block_2.conv1.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.encoder.mid.block_2.conv1.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.encoder.mid.block_2.norm2.weight will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.encoder.mid.block_2.norm2.bias will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.encoder.mid.block_2.conv2.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.encoder.mid.block_2.conv2.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.encoder.mid.block_2.conv2.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.encoder.mid.block_2.conv2.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.encoder.mid.block_2.mergeconv.weight will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.encoder.mid.block_2.mergeconv.bias will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.encoder.mid.block_2.ampconv0.0.weight will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.encoder.mid.block_2.ampconv0.0.bias will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.encoder.mid.block_2.ampconv0.2.weight will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.encoder.mid.block_2.ampconv0.2.bias will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.encoder.mid.block_2.ampconv.0.weight will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.encoder.mid.block_2.ampconv.0.bias will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.encoder.mid.block_2.ampconv.2.weight will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.encoder.mid.block_2.ampconv.2.bias will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.encoder.norm_out.weight will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.encoder.norm_out.bias will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.encoder.conv_out.weight will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.encoder.conv_out.bias will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.decoder.conv_in.weight will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.decoder.conv_in.bias will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.decoder.mid.block_1.norm1.weight will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.decoder.mid.block_1.norm1.bias will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.decoder.mid.block_1.splitconv1.weight will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.decoder.mid.block_1.splitconv1.bias will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.decoder.mid.block_1.splitconv2.weight will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.decoder.mid.block_1.splitconv2.bias will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.decoder.mid.block_1.conv1.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.decoder.mid.block_1.conv1.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.decoder.mid.block_1.conv1.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.decoder.mid.block_1.conv1.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.decoder.mid.block_1.norm2.weight will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.decoder.mid.block_1.norm2.bias will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.decoder.mid.block_1.conv2.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.decoder.mid.block_1.conv2.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.decoder.mid.block_1.conv2.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.decoder.mid.block_1.conv2.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.decoder.mid.block_1.mergeconv.weight will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.decoder.mid.block_1.mergeconv.bias will not be optimized.
+2026-03-30 09:07:23,670 WARNING: Params vae.decoder.mid.block_1.ampconv0.0.weight will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.block_1.ampconv0.0.bias will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.block_1.ampconv0.2.weight will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.block_1.ampconv0.2.bias will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.block_1.ampconv.0.weight will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.block_1.ampconv.0.bias will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.block_1.ampconv.2.weight will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.block_1.ampconv.2.bias will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.attn_1.norm1.body.weight will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.attn_1.norm1.body.bias will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.attn_1.attn.temperature will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.attn_1.attn.qkv.weight will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.attn_1.attn.qkv_dwconv.weight will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.attn_1.attn.project_out.weight will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.attn_1.norm2.body.weight will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.attn_1.norm2.body.bias will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.attn_1.ffn.project_in.weight will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.attn_1.ffn.dwconv.weight will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.attn_1.ffn.project_out.weight will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.block_2.norm1.weight will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.block_2.norm1.bias will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.block_2.splitconv1.weight will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.block_2.splitconv1.bias will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.block_2.splitconv2.weight will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.block_2.splitconv2.bias will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.block_2.conv1.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.block_2.conv1.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.block_2.conv1.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.block_2.conv1.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.block_2.norm2.weight will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.block_2.norm2.bias will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.block_2.conv2.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.block_2.conv2.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.block_2.conv2.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.block_2.conv2.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.block_2.mergeconv.weight will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.block_2.mergeconv.bias will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.block_2.ampconv0.0.weight will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.block_2.ampconv0.0.bias will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.block_2.ampconv0.2.weight will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.block_2.ampconv0.2.bias will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.block_2.ampconv.0.weight will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.block_2.ampconv.0.bias will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.block_2.ampconv.2.weight will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.mid.block_2.ampconv.2.bias will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.up.0.block.0.norm1.weight will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.up.0.block.0.norm1.bias will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.up.0.block.0.splitconv1.weight will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.up.0.block.0.splitconv1.bias will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.up.0.block.0.splitconv2.weight will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.up.0.block.0.splitconv2.bias will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.up.0.block.0.conv1.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.up.0.block.0.conv1.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.up.0.block.0.conv1.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.up.0.block.0.conv1.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,671 WARNING: Params vae.decoder.up.0.block.0.norm2.weight will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.0.norm2.bias will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.0.conv2.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.0.conv2.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.0.conv2.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.0.conv2.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.0.mergeconv.weight will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.0.mergeconv.bias will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.0.ampconv0.0.weight will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.0.ampconv0.0.bias will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.0.ampconv0.2.weight will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.0.ampconv0.2.bias will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.0.ampconv.0.weight will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.0.ampconv.0.bias will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.0.ampconv.2.weight will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.0.ampconv.2.bias will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.0.nin_shortcut.weight will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.0.nin_shortcut.bias will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.1.norm1.weight will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.1.norm1.bias will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.1.splitconv1.weight will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.1.splitconv1.bias will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.1.splitconv2.weight will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.1.splitconv2.bias will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.1.conv1.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.1.conv1.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.1.conv1.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.1.conv1.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.1.norm2.weight will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.1.norm2.bias will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.1.conv2.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.1.conv2.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.1.conv2.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.1.conv2.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.1.mergeconv.weight will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.1.mergeconv.bias will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.1.ampconv0.0.weight will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.1.ampconv0.0.bias will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.1.ampconv0.2.weight will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.1.ampconv0.2.bias will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.1.ampconv.0.weight will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.1.ampconv.0.bias will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.1.ampconv.2.weight will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.1.ampconv.2.bias will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.2.norm1.weight will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.2.norm1.bias will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.2.splitconv1.weight will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.2.splitconv1.bias will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.2.splitconv2.weight will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.2.splitconv2.bias will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.2.conv1.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.2.conv1.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.2.conv1.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.2.conv1.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.2.norm2.weight will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.2.norm2.bias will not be optimized.
+2026-03-30 09:07:23,672 WARNING: Params vae.decoder.up.0.block.2.conv2.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.0.block.2.conv2.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.0.block.2.conv2.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.0.block.2.conv2.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.0.block.2.mergeconv.weight will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.0.block.2.mergeconv.bias will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.0.block.2.ampconv0.0.weight will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.0.block.2.ampconv0.0.bias will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.0.block.2.ampconv0.2.weight will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.0.block.2.ampconv0.2.bias will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.0.block.2.ampconv.0.weight will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.0.block.2.ampconv.0.bias will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.0.block.2.ampconv.2.weight will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.0.block.2.ampconv.2.bias will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.1.block.0.norm1.weight will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.1.block.0.norm1.bias will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.1.block.0.splitconv1.weight will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.1.block.0.splitconv1.bias will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.1.block.0.splitconv2.weight will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.1.block.0.splitconv2.bias will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.1.block.0.conv1.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.1.block.0.conv1.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.1.block.0.conv1.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.1.block.0.conv1.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.1.block.0.norm2.weight will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.1.block.0.norm2.bias will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.1.block.0.conv2.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.1.block.0.conv2.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.1.block.0.conv2.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.1.block.0.conv2.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.1.block.0.mergeconv.weight will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.1.block.0.mergeconv.bias will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.1.block.0.ampconv0.0.weight will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.1.block.0.ampconv0.0.bias will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.1.block.0.ampconv0.2.weight will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.1.block.0.ampconv0.2.bias will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.1.block.0.ampconv.0.weight will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.1.block.0.ampconv.0.bias will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.1.block.0.ampconv.2.weight will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.1.block.0.ampconv.2.bias will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.1.block.0.nin_shortcut.weight will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.1.block.0.nin_shortcut.bias will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.1.block.1.norm1.weight will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.1.block.1.norm1.bias will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.1.block.1.splitconv1.weight will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.1.block.1.splitconv1.bias will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.1.block.1.splitconv2.weight will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.1.block.1.splitconv2.bias will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.1.block.1.conv1.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.1.block.1.conv1.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.1.block.1.conv1.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,673 WARNING: Params vae.decoder.up.1.block.1.conv1.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.1.norm2.weight will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.1.norm2.bias will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.1.conv2.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.1.conv2.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.1.conv2.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.1.conv2.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.1.mergeconv.weight will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.1.mergeconv.bias will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.1.ampconv0.0.weight will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.1.ampconv0.0.bias will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.1.ampconv0.2.weight will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.1.ampconv0.2.bias will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.1.ampconv.0.weight will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.1.ampconv.0.bias will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.1.ampconv.2.weight will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.1.ampconv.2.bias will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.2.norm1.weight will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.2.norm1.bias will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.2.splitconv1.weight will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.2.splitconv1.bias will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.2.splitconv2.weight will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.2.splitconv2.bias will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.2.conv1.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.2.conv1.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.2.conv1.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.2.conv1.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.2.norm2.weight will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.2.norm2.bias will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.2.conv2.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.2.conv2.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.2.conv2.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.2.conv2.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.2.mergeconv.weight will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.2.mergeconv.bias will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.2.ampconv0.0.weight will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.2.ampconv0.0.bias will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.2.ampconv0.2.weight will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.2.ampconv0.2.bias will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.2.ampconv.0.weight will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.2.ampconv.0.bias will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.2.ampconv.2.weight will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.block.2.ampconv.2.bias will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.upsample.Fup.amp_fuse.0.weight will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.upsample.Fup.amp_fuse.0.bias will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.upsample.Fup.amp_fuse.2.weight will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.upsample.Fup.amp_fuse.2.bias will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.upsample.Fup.pha_fuse.0.weight will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.upsample.Fup.pha_fuse.0.bias will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.upsample.Fup.pha_fuse.2.weight will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.upsample.Fup.pha_fuse.2.bias will not be optimized.
+2026-03-30 09:07:23,674 WARNING: Params vae.decoder.up.1.upsample.Fup.post.weight will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.1.upsample.Fup.post.bias will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.1.upsample.fuse.weight will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.1.upsample.fuse.bias will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.0.norm1.weight will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.0.norm1.bias will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.0.splitconv1.weight will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.0.splitconv1.bias will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.0.splitconv2.weight will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.0.splitconv2.bias will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.0.conv1.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.0.conv1.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.0.conv1.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.0.conv1.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.0.norm2.weight will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.0.norm2.bias will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.0.conv2.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.0.conv2.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.0.conv2.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.0.conv2.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.0.mergeconv.weight will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.0.mergeconv.bias will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.0.ampconv0.0.weight will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.0.ampconv0.0.bias will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.0.ampconv0.2.weight will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.0.ampconv0.2.bias will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.0.ampconv.0.weight will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.0.ampconv.0.bias will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.0.ampconv.2.weight will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.0.ampconv.2.bias will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.1.norm1.weight will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.1.norm1.bias will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.1.splitconv1.weight will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.1.splitconv1.bias will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.1.splitconv2.weight will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.1.splitconv2.bias will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.1.conv1.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.1.conv1.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.1.conv1.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.1.conv1.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.1.norm2.weight will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.1.norm2.bias will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.1.conv2.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.1.conv2.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.1.conv2.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.1.conv2.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.1.mergeconv.weight will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.1.mergeconv.bias will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.1.ampconv0.0.weight will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.1.ampconv0.0.bias will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.1.ampconv0.2.weight will not be optimized.
+2026-03-30 09:07:23,675 WARNING: Params vae.decoder.up.2.block.1.ampconv0.2.bias will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.block.1.ampconv.0.weight will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.block.1.ampconv.0.bias will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.block.1.ampconv.2.weight will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.block.1.ampconv.2.bias will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.block.2.norm1.weight will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.block.2.norm1.bias will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.block.2.splitconv1.weight will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.block.2.splitconv1.bias will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.block.2.splitconv2.weight will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.block.2.splitconv2.bias will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.block.2.conv1.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.block.2.conv1.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.block.2.conv1.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.block.2.conv1.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.block.2.norm2.weight will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.block.2.norm2.bias will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.block.2.conv2.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.block.2.conv2.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.block.2.conv2.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.block.2.conv2.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.block.2.mergeconv.weight will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.block.2.mergeconv.bias will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.block.2.ampconv0.0.weight will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.block.2.ampconv0.0.bias will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.block.2.ampconv0.2.weight will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.block.2.ampconv0.2.bias will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.block.2.ampconv.0.weight will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.block.2.ampconv.0.bias will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.block.2.ampconv.2.weight will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.block.2.ampconv.2.bias will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.attn.0.norm1.body.weight will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.attn.0.norm1.body.bias will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.attn.0.attn.temperature will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.attn.0.attn.qkv.weight will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.attn.0.attn.qkv_dwconv.weight will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.attn.0.attn.project_out.weight will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.attn.0.norm2.body.weight will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.attn.0.norm2.body.bias will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.attn.0.ffn.project_in.weight will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.attn.0.ffn.dwconv.weight will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.attn.0.ffn.project_out.weight will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.attn.1.norm1.body.weight will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.attn.1.norm1.body.bias will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.attn.1.attn.temperature will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.attn.1.attn.qkv.weight will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.attn.1.attn.qkv_dwconv.weight will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.attn.1.attn.project_out.weight will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.attn.1.norm2.body.weight will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.attn.1.norm2.body.bias will not be optimized.
+2026-03-30 09:07:23,676 WARNING: Params vae.decoder.up.2.attn.1.ffn.project_in.weight will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.2.attn.1.ffn.dwconv.weight will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.2.attn.1.ffn.project_out.weight will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.2.attn.2.norm1.body.weight will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.2.attn.2.norm1.body.bias will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.2.attn.2.attn.temperature will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.2.attn.2.attn.qkv.weight will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.2.attn.2.attn.qkv_dwconv.weight will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.2.attn.2.attn.project_out.weight will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.2.attn.2.norm2.body.weight will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.2.attn.2.norm2.body.bias will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.2.attn.2.ffn.project_in.weight will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.2.attn.2.ffn.dwconv.weight will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.2.attn.2.ffn.project_out.weight will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.2.upsample.Fup.amp_fuse.0.weight will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.2.upsample.Fup.amp_fuse.0.bias will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.2.upsample.Fup.amp_fuse.2.weight will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.2.upsample.Fup.amp_fuse.2.bias will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.2.upsample.Fup.pha_fuse.0.weight will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.2.upsample.Fup.pha_fuse.0.bias will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.2.upsample.Fup.pha_fuse.2.weight will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.2.upsample.Fup.pha_fuse.2.bias will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.2.upsample.Fup.post.weight will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.2.upsample.Fup.post.bias will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.2.upsample.fuse.weight will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.2.upsample.fuse.bias will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.3.block.0.norm1.weight will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.3.block.0.norm1.bias will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.3.block.0.splitconv1.weight will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.3.block.0.splitconv1.bias will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.3.block.0.splitconv2.weight will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.3.block.0.splitconv2.bias will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.3.block.0.conv1.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.3.block.0.conv1.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.3.block.0.conv1.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.3.block.0.conv1.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.3.block.0.norm2.weight will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.3.block.0.norm2.bias will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.3.block.0.conv2.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.3.block.0.conv2.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.3.block.0.conv2.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.3.block.0.conv2.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.3.block.0.mergeconv.weight will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.3.block.0.mergeconv.bias will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.3.block.0.ampconv0.0.weight will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.3.block.0.ampconv0.0.bias will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.3.block.0.ampconv0.2.weight will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.3.block.0.ampconv0.2.bias will not be optimized.
+2026-03-30 09:07:23,677 WARNING: Params vae.decoder.up.3.block.0.ampconv.0.weight will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.0.ampconv.0.bias will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.0.ampconv.2.weight will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.0.ampconv.2.bias will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.1.norm1.weight will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.1.norm1.bias will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.1.splitconv1.weight will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.1.splitconv1.bias will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.1.splitconv2.weight will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.1.splitconv2.bias will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.1.conv1.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.1.conv1.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.1.conv1.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.1.conv1.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.1.norm2.weight will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.1.norm2.bias will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.1.conv2.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.1.conv2.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.1.conv2.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.1.conv2.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.1.mergeconv.weight will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.1.mergeconv.bias will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.1.ampconv0.0.weight will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.1.ampconv0.0.bias will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.1.ampconv0.2.weight will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.1.ampconv0.2.bias will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.1.ampconv.0.weight will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.1.ampconv.0.bias will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.1.ampconv.2.weight will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.1.ampconv.2.bias will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.2.norm1.weight will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.2.norm1.bias will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.2.splitconv1.weight will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.2.splitconv1.bias will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.2.splitconv2.weight will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.2.splitconv2.bias will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.2.conv1.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.2.conv1.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.2.conv1.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.2.conv1.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.2.norm2.weight will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.2.norm2.bias will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.2.conv2.depthwise.weight will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.2.conv2.depthwise.bias will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.2.conv2.pointwise.weight will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.2.conv2.pointwise.bias will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.2.mergeconv.weight will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.2.mergeconv.bias will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.2.ampconv0.0.weight will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.2.ampconv0.0.bias will not be optimized.
+2026-03-30 09:07:23,678 WARNING: Params vae.decoder.up.3.block.2.ampconv0.2.weight will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.block.2.ampconv0.2.bias will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.block.2.ampconv.0.weight will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.block.2.ampconv.0.bias will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.block.2.ampconv.2.weight will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.block.2.ampconv.2.bias will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.attn.0.norm1.body.weight will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.attn.0.norm1.body.bias will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.attn.0.attn.temperature will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.attn.0.attn.qkv.weight will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.attn.0.attn.qkv_dwconv.weight will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.attn.0.attn.project_out.weight will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.attn.0.norm2.body.weight will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.attn.0.norm2.body.bias will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.attn.0.ffn.project_in.weight will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.attn.0.ffn.dwconv.weight will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.attn.0.ffn.project_out.weight will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.attn.1.norm1.body.weight will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.attn.1.norm1.body.bias will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.attn.1.attn.temperature will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.attn.1.attn.qkv.weight will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.attn.1.attn.qkv_dwconv.weight will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.attn.1.attn.project_out.weight will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.attn.1.norm2.body.weight will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.attn.1.norm2.body.bias will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.attn.1.ffn.project_in.weight will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.attn.1.ffn.dwconv.weight will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.attn.1.ffn.project_out.weight will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.attn.2.norm1.body.weight will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.attn.2.norm1.body.bias will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.attn.2.attn.temperature will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.attn.2.attn.qkv.weight will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.attn.2.attn.qkv_dwconv.weight will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.attn.2.attn.project_out.weight will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.attn.2.norm2.body.weight will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.attn.2.norm2.body.bias will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.attn.2.ffn.project_in.weight will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.attn.2.ffn.dwconv.weight will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.attn.2.ffn.project_out.weight will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.upsample.Fup.amp_fuse.0.weight will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.upsample.Fup.amp_fuse.0.bias will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.upsample.Fup.amp_fuse.2.weight will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.upsample.Fup.amp_fuse.2.bias will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.upsample.Fup.pha_fuse.0.weight will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.upsample.Fup.pha_fuse.0.bias will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.upsample.Fup.pha_fuse.2.weight will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.upsample.Fup.pha_fuse.2.bias will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.upsample.Fup.post.weight will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.upsample.Fup.post.bias will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.upsample.fuse.weight will not be optimized.
+2026-03-30 09:07:23,679 WARNING: Params vae.decoder.up.3.upsample.fuse.bias will not be optimized.
+2026-03-30 09:07:23,680 WARNING: Params vae.decoder.adapters.0.wtblock.iwt_filter will not be optimized.
+2026-03-30 09:07:23,680 WARNING: Params vae.decoder.adapters.1.wtblock.iwt_filter will not be optimized.
+2026-03-30 09:07:23,680 WARNING: Params vae.decoder.adapters.2.wtblock.iwt_filter will not be optimized.
+2026-03-30 09:07:23,680 WARNING: Params vae.decoder.norm_out.weight will not be optimized.
+2026-03-30 09:07:23,680 WARNING: Params vae.decoder.norm_out.bias will not be optimized.
+2026-03-30 09:07:23,680 WARNING: Params vae.decoder.conv_out.weight will not be optimized.
+2026-03-30 09:07:23,680 WARNING: Params vae.decoder.conv_out.bias will not be optimized.
+2026-03-30 09:07:23,680 WARNING: Params vae.quant_conv.weight will not be optimized.
+2026-03-30 09:07:23,680 WARNING: Params vae.quant_conv.bias will not be optimized.
+2026-03-30 09:07:23,680 WARNING: Params vae.post_quant_conv.weight will not be optimized.
+2026-03-30 09:07:23,680 WARNING: Params vae.post_quant_conv.bias will not be optimized.
+2026-03-30 09:07:23,680 WARNING: Params cls.lastOut.weight will not be optimized.
+2026-03-30 09:07:23,680 WARNING: Params cls.lastOut.bias will not be optimized.
+2026-03-30 09:07:23,680 WARNING: Params cls.CondNet.0.weight will not be optimized.
+2026-03-30 09:07:23,680 WARNING: Params cls.CondNet.0.bias will not be optimized.
+2026-03-30 09:07:23,680 WARNING: Params cls.CondNet.2.weight will not be optimized.
+2026-03-30 09:07:23,680 WARNING: Params cls.CondNet.2.bias will not be optimized.
+2026-03-30 09:07:23,680 WARNING: Params cls.CondNet.4.weight will not be optimized.
+2026-03-30 09:07:23,680 WARNING: Params cls.CondNet.4.bias will not be optimized.
+2026-03-30 09:07:23,680 WARNING: Params cls.CondNet.6.weight will not be optimized.
+2026-03-30 09:07:23,680 WARNING: Params cls.CondNet.6.bias will not be optimized.
+2026-03-30 09:07:23,680 WARNING: Params cls.CondNet.8.weight will not be optimized.
+2026-03-30 09:07:23,680 WARNING: Params cls.CondNet.8.bias will not be optimized.
+2026-03-30 09:07:23,681 WARNING: Params rec_block.0.wt_filter will not be optimized.
+2026-03-30 09:07:23,681 WARNING: Params rec_block.0.iwt_filter will not be optimized.
+2026-03-30 09:07:23,681 WARNING: Params rec_block.3.wt_filter will not be optimized.
+2026-03-30 09:07:23,681 WARNING: Params rec_block.3.iwt_filter will not be optimized.
+2026-03-30 09:07:23,755 INFO: Model [FeMaSRModel] is created.
+2026-03-30 09:07:23,759 INFO: model parameters number:466012
+2026-03-30 09:07:23,871 INFO: Start training from epoch: 0, iter: 0
+2026-03-30 09:07:24,795 INFO: 
+ Updating Patch_Size to 256 and Batch_Size to 2 
+
+2026-03-30 09:07:45,004 INFO: [uhd_p..][epoch:  0, iter:     100, lr:(4.000e-04,)] [eta: 9:21:26, time (data): 0.211 (0.015)] l_pix: 6.1496e-01 l_freq: 2.8915e+00 
+2026-03-30 09:08:03,937 INFO: [uhd_p..][epoch:  0, iter:     200, lr:(4.000e-04,)] [eta: 9:24:13, time (data): 0.200 (0.010)] l_pix: 2.2956e-01 l_freq: 2.0113e+00 
+2026-03-30 09:08:23,044 INFO: [uhd_p..][epoch:  0, iter:     300, lr:(4.000e-04,)] [eta: 9:26:40, time (data): 0.191 (0.006)] l_pix: 4.0595e-01 l_freq: 1.8030e+00 
+2026-03-30 09:08:41,977 INFO: [uhd_p..][epoch:  0, iter:     400, lr:(4.000e-04,)] [eta: 9:26:27, time (data): 0.190 (0.006)] l_pix: 2.3620e-01 l_freq: 1.5850e+00 
+2026-03-30 09:09:01,022 INFO: [uhd_p..][epoch:  0, iter:     500, lr:(4.000e-04,)] [eta: 9:26:51, time (data): 0.190 (0.006)] l_pix: 1.9734e-01 l_freq: 1.6686e+00 
+2026-03-30 09:09:19,808 INFO: [uhd_p..][epoch:  0, iter:     600, lr:(4.000e-04,)] [eta: 9:25:44, time (data): 0.189 (0.006)] l_pix: 1.9849e-01 l_freq: 1.7028e+00 
+2026-03-30 09:09:38,800 INFO: [uhd_p..][epoch:  0, iter:     700, lr:(4.000e-04,)] [eta: 9:25:43, time (data): 0.190 (0.006)] l_pix: 6.4537e-01 l_freq: 2.5567e+00 
+2026-03-30 09:09:57,418 INFO: [uhd_p..][epoch:  0, iter:     800, lr:(4.000e-04,)] [eta: 9:24:14, time (data): 0.188 (0.006)] l_pix: 9.9189e-02 l_freq: 1.3370e+00 
+2026-03-30 09:10:16,260 INFO: [uhd_p..][epoch:  0, iter:     900, lr:(4.000e-04,)] [eta: 9:23:45, time (data): 0.189 (0.006)] l_pix: 1.2796e+00 l_freq: 9.5553e-01 
+2026-03-30 09:10:35,128 INFO: [uhd_p..][epoch:  0, iter:   1,000, lr:(4.000e-04,)] [eta: 9:23:23, time (data): 0.189 (0.006)] l_pix: 1.9110e-01 l_freq: 2.5752e+00 
+2026-03-30 09:10:54,023 INFO: [uhd_p..][epoch:  0, iter:   1,100, lr:(4.000e-04,)] [eta: 9:23:06, time (data): 0.189 (0.006)] l_pix: 2.4672e-01 l_freq: 1.7460e+00 
+2026-03-30 09:11:12,795 INFO: [uhd_p..][epoch:  0, iter:   1,200, lr:(4.000e-04,)] [eta: 9:22:30, time (data): 0.188 (0.006)] l_pix: 1.0779e+00 l_freq: 2.1683e+00 
+2026-03-30 09:11:31,224 INFO: [uhd_p..][epoch:  0, iter:   1,300, lr:(4.000e-04,)] [eta: 9:21:10, time (data): 0.184 (0.006)] l_pix: 6.2801e-01 l_freq: 1.3932e+00 
+2026-03-30 09:11:49,772 INFO: [uhd_p..][epoch:  0, iter:   1,400, lr:(4.000e-04,)] [eta: 9:20:13, time (data): 0.185 (0.006)] l_pix: 5.9543e-01 l_freq: 2.0244e+00 
+2026-03-30 09:12:08,148 INFO: [uhd_p..][epoch:  0, iter:   1,500, lr:(4.000e-04,)] [eta: 9:19:02, time (data): 0.184 (0.006)] l_pix: 6.3728e-01 l_freq: 1.4263e+00 
+2026-03-30 09:12:26,632 INFO: [uhd_p..][epoch:  0, iter:   1,600, lr:(4.000e-04,)] [eta: 9:18:09, time (data): 0.184 (0.006)] l_pix: 2.7792e-01 l_freq: 2.2510e+00 
+2026-03-30 09:12:44,903 INFO: [uhd_p..][epoch:  0, iter:   1,700, lr:(4.000e-04,)] [eta: 9:16:57, time (data): 0.183 (0.006)] l_pix: 2.4797e-01 l_freq: 1.5546e+00 
