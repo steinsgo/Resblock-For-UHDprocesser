@@ -1,112 +1,180 @@
-# UHD-Processor: Unified UHD Image Restoration with Progressive Frequency Learning and Degradation-aware Prompts [CVPR 2025](https://openaccess.thecvf.com/content/CVPR2025/papers/Liu_UHD-processer_Unified_UHD_Image_Restoration_with_Progressive_Frequency_Learning_and_CVPR_2025_paper.pdf)
+# GatedResidual: Confidence-Aware Output Blending for All-in-One UHD Image Restoration
 
-This repository provides an implementation overview of UHD-Processor, aligned with the CVPR 2025 paper.
-- [Paper (CVPR 2025)](https://openaccess.thecvf.com/content/CVPR2025/papers/Liu_UHD-processer_Unified_UHD_Image_Restoration_with_Progressive_Frequency_Learning_and_CVPR_2025_paper.pdf)
-- [Supplementary material](https://openaccess.thecvf.com/content/CVPR2025/supplemental/Liu_UHD-processer_Unified_UHD_CVPR_2025_supplemental.pdf)
+> Final Year Project, Macau University of Science and Technology, 2026
+> Author: Benhuang Liu | Supervisor: Prof. Nanan Li
 
-## Overview
-UHD-Processor is a unified, resource-efficient framework for ultra-high-definition (UHD) image restoration that generalizes across diverse degradations, including denoising, deblurring, dehazing, low-light enhancement, deraining, and desnowing. The framework leverages a variational autoencoder (VAE) to learn in a compact latent space and adopts a progressive frequency learning strategy to stabilize and accelerate optimization from low to high frequencies.
+This repository contains the implementation of **GatedResidual**, a lightweight plug-and-play module that adds robustness to classifier-conditioned all-in-one UHD image restoration systems. It is built on top of the [UHD-Processor (CVPR 2025)](https://openaccess.thecvf.com/content/CVPR2025/papers/Liu_UHD-processer_Unified_UHD_Image_Restoration_with_Progressive_Frequency_Learning_and_CVPR_2025_paper.pdf) baseline.
+
+---
+
+## Motivation
+
+All-in-one restoration frameworks use an internal degradation classifier to select the appropriate restoration strategy. When the classifier misidentifies the corruption type, the network applies the wrong strategy — producing output worse than the original degraded image. We call this **catastrophic output collapse**.
+
+GatedResidual addresses this by treating the network output and the original input as two complementary experts, and learning a per-pixel spatial gate to mix them based on confidence.
+
+![Motivation](MUST-FYP-Thesis-Latex-Template/MUST-FYP-Thesis-Latex-Template-main/figs/motivation.png)
+
+---
 
 ## Method
-- Progressive Frequency Learning (PFL)
-  - Decomposes the restoration problem into multiple frequency bands.
-  - Trains from easy low-frequency components to harder high-frequency details, improving stability and convergence.
 
-- Efficient VAE-based Latent Modeling
-  - Performs restoration primarily in the latent space rather than pixel space, substantially reducing FLOPs and memory.
-  - The encoder is equipped with degradation awareness, while the decoder performs frequency selection and detail synthesis.
+### GatedResidual Module
 
-- Degradation-aware Prompts
-  - DALR (Degradation-Aware Low-Rank Prompt, encoder stage): injects low-rank degradation priors to unify latent modeling across degradation types.
-  - DFSP (Degradation-Specific Frequency Selection Prompt, decoder stage): adaptively fuses high-frequency details and low-frequency structures conditioned on the degradation type.
+Given the network output $x_\text{net}$ and the original input $x_\text{in}$, the module predicts a per-pixel confidence mask $\alpha \in (0,1)$ and blends:
 
-According to the paper, UHD-Processor achieves state-of-the-art performance with significantly fewer parameters and FLOPs (e.g., ≈95.1% parameter and ≈97.4% FLOP reductions compared to prior art).
+$$\hat{y} = \alpha \odot x_\text{net} + (1 - \alpha) \odot x_\text{in}$$
 
-## Key Features
-- Unified multi-degradation handling in a single model.
-- UHD-friendly efficiency via latent-space learning and progressive frequency training.
-- Prompt-based adaptivity (DALR/DFSP) for degradation- and frequency-aware processing.
-- Strong quality–efficiency tradeoff on UHD benchmarks.
+The gate network is a shallow 3-layer CNN (Conv3×3 → GELU → Conv3×3 → GELU → Conv1×1 → Sigmoid) with only **11,107 parameters** (0.6% overhead). It is initialized conservatively (bias = −2, so $\alpha \approx 0.12$ at start) and learns to trust the network progressively.
+
+A **binary entropy regularization loss** encourages decisive near-binary gate values:
+
+$$\mathcal{L}_\text{gate} = -\frac{1}{N}\sum_i \left[\alpha_i \log \alpha_i + (1-\alpha_i)\log(1-\alpha_i)\right]$$
+
+![Module Architecture](MUST-FYP-Thesis-Latex-Template/MUST-FYP-Thesis-Latex-Template-main/figs/gated_residual_module.png)
+
+### Integration into UHD-Processor
+
+GatedResidual is appended after the VAE decoder output of UHD-Processor, which uses progressive frequency learning (PFL) via discrete wavelet transforms across 3 resolution stages.
+
+![Pipeline](MUST-FYP-Thesis-Latex-Template/MUST-FYP-Thesis-Latex-Template-main/figs/pipeline_overview.png)
+
+---
+
+## Results
+
+### Comparison with State-of-the-Art (6-degradation UHD benchmarks)
+
+| Method | FS (4K) | Params | FLOPs | Avg PSNR | Avg SSIM |
+|--------|---------|--------|-------|----------|----------|
+| PromptIR | ✗ | 33.0M | 158G | 25.74 | 0.886 |
+| Histoformer | ✗ | 16.6M | 91G | 26.59 | 0.898 |
+| UHD-Processor (Baseline) | ✓ | 1.6M | 4G | **28.67** | **0.915** |
+| **Ours + GatedResidual** | ✓ | 1.72M | ~4G | 28.25 | 0.910 |
+
+FS = Full-size 4K inference supported.
+
+### Robustness Under Misclassification
+
+| Scenario | Correct PSNR | No Gate | +GatedResidual | Recovery |
+|----------|-------------|---------|----------------|----------|
+| Haze → Denoise | 22.13 | 10.15 | 20.44 | +10.29 dB |
+| Snow → Low-light | 31.16 | 10.39 | 31.18 | +20.79 dB |
+| Derain → Deblur | 29.25 | 12.35 | 23.47 | +11.12 dB |
+| **Average** | **28.26** | **15.55** | **25.68** | **+10.13 dB** |
+
+### Gate Mask Visualization
+
+The gate learns semantically meaningful spatial patterns without direct supervision:
+
+![Gate Summary](MUST-FYP-Thesis-Latex-Template/MUST-FYP-Thesis-Latex-Template-main/figs/gate_summary.png)
+![Gate Haze](MUST-FYP-Thesis-Latex-Template/MUST-FYP-Thesis-Latex-Template-main/figs/gate_vis_Haze.png)
+
+---
 
 ## Datasets
-Download links by degradation category (as referenced in the paper):
 
-- [UHD_deblur (deblurring)](https://drive.google.com/file/d/1-RCHHPMh95Pnm0Wj773QvKpNm9WoZV9l/view?usp=sharing)
-- [UHD_haze (dehazing)](https://drive.google.com/file/d/10dFZZMep3k2p3r8houGkKevTw3XaVrtq/view?usp=sharing)
-- [UHD_LL (low-light)](https://drive.google.com/file/d/1O31UC6MJ3pHOIPLzXlqHqvcIwgfy18_f/view?usp=sharing)
-- [UHD_rain (deraining)](https://drive.google.com/file/d/1jkBnyVKND-f5WZ4mn8c7tnKPekB2qsxJ/view?usp=sharing)
-- [UHD_snow (desnowing)](https://drive.google.com/file/d/1rsn-S5EDKo5yw-wlxCjrudx7ih056Ro8/view?usp=sharing)
-- [UHD_noise (desnoising)](https://drive.google.com/file/d/1Ar8QYk2SNJi30RGCN5h-P_4cEytZ4fjD/view?usp=sharing)
+Six UHD paired degradation benchmarks (3840×2160):
 
+| Task | Dataset | Train | Test |
+|------|---------|-------|------|
+| Low-light | UHD-LL | 2,000 | 150 |
+| Deblur | UHD-Blur | 2,160 | 300 |
+| Dehaze | UHD-Haze | 2,519 | 231 |
+| Denoise (σ=50) | UHD-Noise | 2,200 | 500 |
+| Derain | UHD-Rain | 2,200 | 500 |
+| Desnow | UHD-Snow | 2,200 | 200 |
 
+Download links (from original UHD-Processor repo):
+[UHD-Blur](https://drive.google.com/file/d/1-RCHHPMh95Pnm0Wj773QvKpNm9WoZV9l/view?usp=sharing) · [UHD-Haze](https://drive.google.com/file/d/10dFZZMep3k2p3r8houGkKevTw3XaVrtq/view?usp=sharing) · [UHD-LL](https://drive.google.com/file/d/1O31UC6MJ3pHOIPLzXlqHqvcIwgfy18_f/view?usp=sharing) · [UHD-Rain](https://drive.google.com/file/d/1jkBnyVKND-f5WZ4mn8c7tnKPekB2qsxJ/view?usp=sharing) · [UHD-Snow](https://drive.google.com/file/d/1rsn-S5EDKo5yw-wlxCjrudx7ih056Ro8/view?usp=sharing) · [UHD-Noise](https://drive.google.com/file/d/1Ar8QYk2SNJi30RGCN5h-P_4cEytZ4fjD/view?usp=sharing)
+
+---
 
 ## Installation
-Clone the repository and create the environment:
 
+```bash
+git clone https://github.com/steinsgo/Resblock-For-UHDprocesser.git
+cd Resblock-For-UHDprocesser
+
+conda create -n uhd_gate python=3.8 -y
+conda activate uhd_gate
+
+pip install -r Requirement.txt
 ```
-git clone https://github.com/lyd-2022/UHD-processer.git
-cd UHD-processer
 
-conda create -n uhd_processor python=3.8 -y
-conda activate uhd_processor
-
-pip install -r requirements.txt
-```
+---
 
 ## Usage
+
 ### Training
-The paper adopts a two-stage training pipeline:
-1) Pre-train the VAE on clean images to learn high-quality latent representations.
-2) Train the unified restoration model with the progressive frequency learning schedule and enable DALR/DFSP prompts.
 
-Full training scripts and configs will be released. Placeholder examples:
+Fine-tune from the UHD-Processor baseline with GatedResidual:
 
+```bash
+# 360k iterations, 3-stage progressive frequency learning
+bash train_360k.sh
+# or directly:
+python basicsr/train_fgt.py -opt weight/six_deg/train_6d.yml
 ```
-# Stage 1: VAE and classfier pre-training
 
-
-python basicsr/train_cls.py \
-  --config weight/four_deg/Cls_4d.yml
-
-python basicsr/train.py \
-  --config weight/four_deg/VAE_4d.yml
-
-# Stage 2: Unified restoration training (PFL)
-python basicsr/train_fgt.py \
-  --config weight/four_deg/train_4d.yml \
-```
+Training config: `weight/six_deg/train_6d.yml`
+- AdamW, lr=4e-4, weight_decay=1e-3, cosine annealing to 1e-7
+- Batch sizes: 16 / 8 / 4 for 256→512→1024 px stages
+- Gate entropy loss weight: λ=0.01
 
 ### Inference
-Pretrained weights will be provided. Placeholder example:
 
-```
-python basicsr/inference.py \
-  --model_path /path/to/pretrained.pth \
-  --input_dir  /path/to/degraded_images \
-  --output_dir /path/to/restored_results \
-  --task deblur   # also supports: denoise/dehaze/ll/rain/snow
+```bash
+python inference.py \
+  --input_dir /path/to/degraded \
+  --output_dir /path/to/output \
+  --model_path /path/to/checkpoint.pth
 ```
 
-## Results and Visualization
-- In unified settings (4- and 6-degradation), UHD-Processor outperforms prior methods on standard metrics.
-- Visual comparisons show superior detail restoration and artifact suppression, particularly at high resolutions.
+### Evaluation
 
-Please refer to the [paper](https://openaccess.thecvf.com/content/CVPR2025/papers/Liu_UHD-processer_Unified_UHD_Image_Restoration_with_Progressive_Frequency_Learning_and_CVPR_2025_paper.pdf) and [supplementary](https://openaccess.thecvf.com/content/CVPR2025/supplemental/Liu_UHD-processer_Unified_UHD_CVPR_2025_supplemental.pdf) for complete quantitative tables and figures.
+```bash
+# Evaluate all 6 tasks
+bash eval_all.sh
 
-## Citation
-If you find this project useful in your research, please consider citing:
+# Robustness test (deliberate misclassification)
+python robustness_test.py
+
+# Gate mask visualization
+python visualize_gate.py
+```
+
+---
+
+## Repository Structure
+
+```
+├── basicsr/
+│   ├── archs/
+│   │   ├── dwt_aio28_arch_gated.py   # GatedResidual + main model
+│   │   └── dwt_aio28_arch.py         # original baseline arch
+│   ├── models/dwt_model.py           # training loop with gate entropy loss
+│   └── train_fgt.py                  # training entry point
+├── MUST-FYP-Thesis-Latex-Template/   # full thesis LaTeX source
+├── data_list/                        # dataset file lists
+├── eval_*.sh                         # evaluation scripts
+├── robustness_test.py                # misclassification robustness test
+├── visualize_gate.py                 # gate mask visualization
+└── weight/                           # training configs (no weights included)
+```
+
+---
+
+## Acknowledgements
+
+This work builds upon [UHD-Processor (CVPR 2025)](https://github.com/lyd-2022/UHD-processer) by Liu et al. The baseline architecture, datasets, and pre-trained weights are from the original authors.
 
 ```bibtex
 @InProceedings{Liu_2025_CVPR,
     author    = {Liu, Yidi and Li, Dong and Fu, Xueyang and Lu, Xin and Huang, Jie and Zha, Zheng-Jun},
     title     = {UHD-processer: Unified UHD Image Restoration with Progressive Frequency Learning and Degradation-aware Prompts},
-    booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
-    month     = {June},
+    booktitle = {CVPR},
     year      = {2025},
     pages     = {23121-23130}
 }
 ```
-
-## License and Acknowledgements
-- The license and usage terms for code and pretrained models will follow the forthcoming LICENSE file.
-- We thank the open-source community and dataset contributors for their support.
