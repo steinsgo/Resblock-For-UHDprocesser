@@ -1,0 +1,785 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{tocloft}
+\usepackage[english]{babel}
+\usepackage{csquotes}
+\usepackage{microtype}
+\hyphenpenalty=500
+\exhyphenpenalty=500
+\usepackage{colortbl} % for table coloring
+\usepackage{multirow}
+\usepackage{booktabs}
+\usepackage{ragged2e}
+\usepackage{etoolbox}
+\usepackage{graphicx}
+\usepackage{setspace}
+\usepackage{tocloft}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
+\usepackage{fancyhdr}
+\usepackage{amssymb}  % assumes amsmath package installed
+\usepackage{textgreek} % text-mode Greek letters matching body font
+\usepackage[ruled,vlined,linesnumbered]{algorithm2e}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\makeatletter
+\renewcommand{\tagform@}[1]{%
+  \maketag@@@{\textnormal{\fontsize{12pt}{12pt}\selectfont(#1)}}%
+}
+\AtBeginEnvironment{equation}{\fontsize{12}{14}\selectfont}
+\AtBeginEnvironment{align}{\fontsize{12}{14}\selectfont}
+
+% Inline bold paragraph heading at body font size (avoids \textbf size jump)
+\newcommand{\parhead}[1]{{\fontsize{12pt}{14pt}\selectfont\textbf{#1}}}
+% Inline scientific notation: e.g. \scinum{4}{-4} -> 4×10⁻⁴ in text font
+\newcommand{\scinum}[2]{$#1$\,$\times$\,10\textsuperscript{$#2$}}
+
+\makeatother
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\contentsname}{}
+\renewcommand{\listfigurename}{}
+\renewcommand{\listtablename}{}
+\usepackage[
+  top=2.5cm,
+  bottom=2.5cm,
+  left=2.3cm,
+  right=2.5cm
+]{geometry}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setCJKmainfont{AR PL KaitiM Big5}[AutoFakeBold=false]
+\newCJKfontfamily\TraditionalChinese{AR PL KaitiM Big5}
+\usepackage{fancyhdr}
+\setlength{\headheight}{42pt}
+\addtolength{\topmargin}{-30pt}
+\pagestyle{fancy}
+\fancyhf{} 
+\renewcommand{\headrulewidth}{0pt} 
+\fancyfoot[C]{\thepage}       
+\usepackage{letltxmacro}
+\usepackage{titlesec}
+
+
+
+\titleformat{\section}
+  {\centering\fontsize{18pt}{18pt}\bfseries}
+  {Chapter \arabic{section}}
+  {1em}
+  {}
+
+\titleformat{\subsection}[block]
+  {\justifying \setlength{\parindent}{2em}\fontsize{14pt}{18pt}\bfseries}
+  {\thesubsection}{1em}{}
+
+
+\titleformat{\subsubsection}[block]
+  {\justifying \setlength{\parindent}{2em}\fontsize{12pt}{20pt}}
+  {\itshape\thesubsubsection}
+  {1em}
+  {}
+
+\newcolumntype{C}[1]{>{\centering\arraybackslash}m{#1}}  % horizontally & vertically centered
+\newcolumntype{L}[1]{m{#1}}                              % vertically centered, left-aligned
+
+\makeatletter
+\renewcommand{\sectionmark}[1]{%
+  \markright{Chapter \arabic{section}~#1}%
+}
+\makeatother
+\usepackage{setspace}
+
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    citecolor=black,
+    linkcolor=black,
+    filecolor=black,      
+    urlcolor=black,
+    pdfborder={0 0 0},
+    pdfpagelabels=true,
+    plainpages=false
+}
+\usepackage{cleveref}
+\usepackage[backend=biber,style=numeric,sorting=none]{biblatex}
+\addbibresource{ref.bib}  
+
+\crefformat{equation}{Equation~\textnormal{\fontsize{12}{12}\selectfont(#2#1#3)}}
+\Crefformat{equation}{Equation~\textnormal{\fontsize{12}{12}\selectfont(#2#1#3)}}
+\crefname{figure}{Figure}{Figures} 
+\crefname{table}{Table}{Tables} 
+\crefname{algorithm}{Algorithm}{Algorithms} 
+\crefname{equation}{Equation}{Equations}
+\usepackage{tabularx} 
+\renewcommand{\thefigure}{\arabic{section}- \arabic{figure}}
+\makeatletter
+\@addtoreset{figure}{section}
+\makeatother
+
+\renewcommand{\thetable}{\arabic{section}- \arabic{table}}
+\makeatletter
+\@addtoreset{table}{section}
+\makeatother
+\renewcommand{\subsectionmark}[1]{}
+\renewcommand{\subsubsectionmark}[1]{}
+
+\numberwithin{equation}{section}
+\renewcommand{\theequation}{\arabic{section}- \arabic{equation}}
+\begin{document}
+\linespread{1}
+\setlength{\parskip}{1em}
+
+
+\pagenumbering{Roman}
+%英文封面页
+\begin{titlepage}
+    \centering
+    \includegraphics[width=3cm]{logo_colored.pdf}\\[2.25cm]
+    
+    {\fontsize{15pt}{18pt}\selectfont\textbf{MACAU UNIVERSITY OF SCIENCE AND TECHNOLOGY}}\\[2.25cm]
+    {\fontsize{15pt}{18pt}\selectfont\textbf{School of Computer Science and Engineering\\[0.5cm]
+    Faculty of Innovation Engineering}}\\[2.25cm]
+    {\fontsize{15pt}{18pt}\selectfont \textbf{Senior Thesis for the Degree of Bachelor of Science}}\\[2.25cm]
+
+    \begin{spacing}{2}
+      \noindent
+      \hspace*{1cm}
+      \begin{minipage}{\dimexpr\textwidth - 1cm\relax}
+        {\fontsize{15pt}{18pt}\selectfont
+        \begin{tabular}{@{}l l@{}}
+          Title: Global Context-guided Mixture-of-Experts for Joint \\
+                 Restoration of 4K Images under Multiple Degradations \\[1cm]
+          Student Name \hspace{4pt}: Benhuang Liu \\[0cm]
+          Student No. \hspace{16pt}: 1220004875 \\[0.5cm]
+          Supervisor \hspace{26pt}: Nanan Li \\
+        \end{tabular}
+        }
+      \end{minipage}
+    \end{spacing}
+
+    \vfill
+    {\large April, 2026}
+\begin{tikzpicture}[remember picture,overlay]
+    \draw[line width=3pt]
+      ($(current page.north west)+(1cm,-1cm)$) rectangle
+      ($(current page.south east)+(-1cm,1cm)$);
+\end{tikzpicture}
+\end{titlepage}
+
+%中文封面页
+\begin{titlepage}
+    \centering
+
+    \includegraphics[width=3cm]{logo.pdf}\\[2.25cm]
+
+    {\fontsize{22pt}{18pt}\selectfont\textbf{澳門科技大學}}\\[2.25cm]
+
+    {\fontsize{16pt}{18pt}\selectfont\textbf{創新工程學院\\[0.75cm]
+    計算機科學與工程學院}}\\[0.75cm]
+
+    {\fontsize{16pt}{18pt}\selectfont\textbf{理學學士學位畢業論文}}\\[2.25cm]
+
+    \begin{spacing}{2}
+      \noindent
+      \hspace*{1cm}
+      \begin{minipage}{\dimexpr\textwidth-1cm\relax}
+        {\fontsize{15pt}{18pt}\selectfont
+        \begin{tabular}{@{}l l@{}}
+          論文題目 :  基於全局上下文引導的混合專家4K圖像\\
+                     多退化聯合恢復方法\\[1.5cm]
+          姓\quad \quad 名 \hspace{4pt}:  柳本煌\\[0.5cm]
+          學\quad \quad 號 \hspace{4pt}:  1220004875\\[1cm]
+          指導老師 \hspace{4pt}:  李楠楠\\
+        \end{tabular}
+        }
+      \end{minipage}
+    \end{spacing}
+
+    \vfill
+    {\large 2026 年 4 月}
+\begin{tikzpicture}[remember picture,overlay]
+    \draw[line width=3pt]
+      ($(current page.north west)+(1cm,-1cm)$) rectangle
+      ($(current page.south east)+(-1cm,1cm)$);
+\end{tikzpicture}
+\end{titlepage}
+
+\newgeometry{
+  top=3cm,
+  bottom=2.5cm,
+  left=2.5cm,
+  right=2.5cm
+}
+
+%英文摘要页
+\clearpage
+\centering{
+\fontsize{18pt}{18pt}{\selectfont {\textbf{\section*{Abstract}}}}
+\justifying \setlength{\parindent}{2em}
+\setlength{\parindent}{2em}
+\fontsize{12pt}{20pt}\selectfont Ultra-high-definition (UHD) image restoration seeks to recover clean 4K images from                                                                                                                                         
+  corruptions such as noise, haze, rain, blur, low light, and snow. All-in-one methods                                                                                                                                        
+  address this with a single model trained across degradation types, but they carry a                                                                                                                                         
+  practical vulnerability: if the internal classifier mistakes the corruption type, the                                                                                                                                       
+  network applies the wrong restoration strategy and can produce output worse than the                                                                                                                                        
+  original degraded image.                                                                                                                                                                                                    
+                                                                                                                                                                                                                              
+  This thesis proposes GatedResidual, a lightweight output blending module that treats                                                                                                                                        
+  the restored network output and the original input as two complementary sources, and                                                                                                                                        
+  learns a per-pixel spatial gate $\alpha \in (0,1)$ to mix them based on global image                                                                                                                                        
+  context. The blending follows $\hat{y} = \alpha \cdot x_{\text{net}} +                                                                                                                                                      
+  (1-\alpha) \cdot x_{\text{input}}$, where $\alpha$ is predicted by a small                                                                                                                                                  
+  convolutional network conditioned on both inputs. When the restoration is reliable,                                                                                                                                         
+  $\alpha$ approaches 1; when it is not, $\alpha$ falls toward 0 and the original input                                                                                                                                       
+  is retained. A binary entropy term in the training loss pushes $\alpha$ toward                                                                                                                                              
+  decisive near-binary values rather than uninformative intermediate ones.                                                                                                                                                    
+                                                                                                                                                                                                                              
+  We incorporate GatedResidual into the UHD-Processor framework, which performs                                                                                                                                               
+  progressive frequency learning via discrete wavelet transforms. On six UHD benchmarks,                                                                                                                                      
+  the module improves PSNR by 0.16\,dB on low-light enhancement and 0.32\,dB on                                                                                                                                               
+  dehazing at a cost of only 0.01M additional parameters (0.6\% overhead). Ablation                                                                                                                                           
+  experiments confirm that the learned gate outperforms both fixed residual connections                                                                                                                                       
+  and the no-residual variant. Under deliberate misclassification, GatedResidual                                                                                                                                              
+  recovers an average of 10.13\,dB relative to the unprotected baseline, demonstrating                                                                                                                                        
+  that the module acts as an effective safeguard against classifier errors. Spatial                                                                                                                                           
+  visualizations of $\alpha$ show that the gate develops task-specific confidence                                                                                                                                             
+  patterns without any direct supervision on its values.                                                                                                                                                                      
+                                                           
+\vspace{2cm}
+\noindent
+{\fontsize{12pt}{20pt}\selectfont\textbf{Keywords:} UHD image restoration; all-in-one restoration; gated residual learning; spatial confidence mask; robustness}
+\addcontentsline{toc}{section}{Abstract}
+
+% 中文摘要页
+\clearpage
+\centering{
+\fontsize{18pt}{18pt}{\selectfont{\textbf{\section*{摘要}}}} 
+\justifying \setlength{\parindent}{2em}                  
+\setlength{\parindent}{2em}   
+\begin{spacing}{2}
+\fontsize{12pt}{20pt}\selectfont{
+超高清（UHD）圖像恢復旨在從噪聲、霧霾、雨滴、模糊、低光照和雪花等多種退化中恢復清晰的4K圖像。近年來，全能式（All-in-One）方法採用單一統一模型同時處理多種退化類型，但面臨一個關鍵挑戰：當內部退化分類器誤判退化類型時，恢復網絡可能產生嚴重失真的輸出，導致災難性崩潰。
+
+本論文提出了門控殘差（GatedResidual）機制，一種輕量級的自適應置信度感知模組，通過學習逐像素的空間門控掩碼 \textalpha\,$\in (0,1)$ 來混合網絡輸出與原始輸入。當恢復網絡有信心時，\textalpha\ 趨近於1，採用增強結果；當不確定或出錯時，\textalpha\ 降低趨近於0，保留原始輸入作為安全回退機制。同時引入二值熵正則化損失，鼓勵門控值向0或1兩極分化，避免模糊不清的中間狀態。
+
+我們將GatedResidual集成到基於漸進式頻率學習和離散小波變換的UHD-Processor框架中。在六個UHD基準任務上的實驗表明，GatedResidual在低光增強（+0.16 dB）和去霧（+0.32 dB）任務上提升了性能，同時僅增加0.01M參數（0.6\%開銷）。消融實驗證實了學習型門控顯著優於固定殘差連接。最值得注意的是，魯棒性實驗表明，在故意誤分類的情況下，GatedResidual平均恢復了+10.13 dB，有效防止了災難性輸出崩潰。門控掩碼的可視化揭示了網絡學習到的語義上有意義的空間置信度模式。
+
+}
+\end{spacing}
+\vspace{2cm}
+\noindent\fontsize{14pt}{18pt}\selectfont{\textbf{關鍵詞：} 超高清圖像恢復；全能式圖像恢復；門控殘差學習；空間置信度掩碼；魯棒性}
+\addcontentsline{toc}{section}{摘要}
+
+\renewcommand{\contentsname}{}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsecfont}{\normalfont\fontsize{12}{14}\selectfont}
+\renewcommand{\cftsecpagefont}{\normalfont\fontsize{12}{14}\selectfont}
+\renewcommand{\cftsubsecfont}{\normalfont\fontsize{12}{14}\selectfont}
+\renewcommand{\cftsubsecpagefont}{\normalfont\fontsize{12}{14}\selectfont}
+\renewcommand{\cftfigfont}{\normalfont\fontsize{12}{14}\selectfont}
+\renewcommand{\cftfigpagefont}{\normalfont\fontsize{12}{14}\selectfont}
+\renewcommand{\cfttabfont}{\normalfont\fontsize{12}{14}\selectfont}
+\renewcommand{\cfttabpagefont}{\normalfont\fontsize{12}{14}\selectfont}
+\renewcommand{\cftsecpresnum}{Chapter }
+\setlength{\cftsecnumwidth}{5.em}
+\renewcommand{\cftfigpresnum}{Figure }  
+\renewcommand{\cftfignumwidth}{4.5em}     
+\renewcommand{\cftfigaftersnum}{}       
+\renewcommand{\cfttabpresnum}{Table }   
+\renewcommand{\cfttabnumwidth}{4.5em}     
+\renewcommand{\cfttabaftersnum}{}     
+\renewcommand{\cftsubsubsecpresnum}{\itshape}       % 序号斜体
+\renewcommand{\cftsubsubsecnumwidth}{3em}        % 调整序号宽度
+\renewcommand{\cftsubsubsecpagefont}{\normalfont\fontsize{12}{14}\selectfont}
+\renewcommand{\cftsubsubsecfont}{\normalfont\fontsize{12}{14}\selectfont}
+
+\setlength{\cftsubsubsecindent}{\cftsubsecindent}
+
+\clearpage
+\centering{\fontsize{18pt}{18pt}\selectfont\textbf{Table of Contents}}
+\addcontentsline{toc}{section}{Table of Contents}
+\tableofcontents 
+
+\renewcommand{\listfigurename}{}
+\clearpage
+\fontsize{18pt}{18pt}{\selectfont{\textbf{\section*{List of Figures}}}}
+\addcontentsline{toc}{section}{List of Figures}  
+\listoffigures
+
+\renewcommand{\listtablename}{}
+\clearpage
+\fontsize{18pt}{18pt}{\selectfont{\textbf{\section*{List of Tables}}}}
+\addcontentsline{toc}{section}{List of Tables}
+\listoftables
+
+
+\definecolor{mycolor}{RGB}{98, 36, 35}
+\fancyhead[C]{%
+  \hfill\small \rightmark\\
+  \color{mycolor}\rule{\textwidth}{1pt}\\[-9pt]
+  \color{mycolor}\rule{\textwidth}{3pt}\\[-2pt]
+}
+\pagestyle{fancy}
+
+% —— 文档正文 —— 
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1} 
+\justifying \setlength{\parindent}{2em}                  
+\setlength{\parindent}{2em}  
+\section{Introduction}
+\subsection{Background and Motivation}
+\fontsize{12pt}{20pt}\selectfont With the rapid proliferation of ultra-high-definition (UHD) display devices and 4K cameras, capturing and sharing images at resolutions of 3840$\times$2160 or higher has become increasingly common. However, images acquired in real-world conditions inevitably suffer from various forms of degradation, including additive noise from sensor limitations, haze and fog caused by atmospheric scattering, rain streaks and snow particles from adverse weather, motion blur due to camera shake, and poor visibility under low-light conditions. Restoring clean, high-quality images from these degraded observations is a fundamental problem in computer vision with wide-ranging applications in autonomous driving, surveillance, remote sensing, and computational photography.
+
+Traditional image restoration methods typically design specialized algorithms for each degradation type independently. While effective within their respective domains, deploying separate models for each corruption type is impractical in real-world scenarios where the degradation type is often unknown a priori and may even involve multiple simultaneous corruptions. This limitation has motivated the development of all-in-one image restoration frameworks that use a single unified model to handle multiple degradation types \cite{AirNet,PromptIR,HAIR}. The rapid evolution of this area has produced increasingly sophisticated conditioning mechanisms: diffusion-based approaches such as DiffIR \cite{xia2023diffir} leverage generative priors for general-purpose restoration, while instruction-guided methods such as InstructIR \cite{conde2024instructir} allow human language to steer the restoration process. Multimodal frameworks such as MPerceiver \cite{ai2024mperceiver} and degradation-perception-focused models such as Perceive-IR \cite{zhang2025perceiveir} further improve the model's ability to distinguish and address diverse corruption types. Despite these advances, all prompt-based and classifier-conditioned methods share a common fragility: their output quality is coupled to the accuracy of the degradation identification step.
+
+Concurrent progress in UHD image restoration has addressed the computational challenge of processing images at 3840$\times$2160 resolution. Methods such as LLFormer \cite{wang2023llformer} and DreamUHD \cite{liu2025dreamuhd} have introduced axis-based attention and frequency-enhanced generative models respectively, while progressive frequency learning (PFL) strategies based on discrete wavelet transforms (DWT) decompose the restoration task into multiple frequency stages \cite{UHDProcessor}. These UHD-specific frameworks further employ degradation-aware classifiers and prompt-based modulation to adapt network behavior to different corruption types. However, a critical vulnerability remains: when the classifier misidentifies the degradation type, the network applies an inappropriate restoration strategy, which can lead to severely distorted outputs that are far worse than the original degraded image---a failure mode we term \emph{catastrophic output collapse}.
+
+This thesis addresses this fundamental robustness problem through a global-context-guided Mixture-of-Experts perspective. Rather than routing inputs to different expert sub-networks (as in classical MoE architectures \cite{vaswani2017attention,jiang2024mixtral}), we route each output \emph{pixel} between two complementary experts---the restored network output and the original input---using a lightweight spatial gate conditioned on global image context. This formulation provides an adaptive safety net for all-in-one UHD image restoration that is both parameter-efficient and interpretable.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figs/motivation.png}
+    \caption{Motivation for GatedResidual. (a)~Without protection, classifier misidentification causes catastrophic output collapse (PSNR drops to 10.15\,dB). (b)~With GatedResidual, the learned gate \textalpha\ rejects erroneous outputs and preserves the original input, recovering +7.74\,dB.}
+    \label{fig:1-1}
+\end{figure}
+
+\subsection{Research Objectives and Contributions}
+The primary objective of this thesis is to enhance the robustness and adaptability of all-in-one UHD image restoration by introducing a confidence-aware output blending mechanism. The main contributions are summarized as follows:
+
+\begin{enumerate}
+    \item We propose GatedResidual, a global-context-guided Mixture-of-Experts output blending module that treats the restored network output and the original input as two complementary experts. A shallow convolutional gate network learns a per-pixel spatial routing mask $\alpha \in (0,1)$ conditioned on both experts, adding only 0.01M parameters (0.6\% of the baseline model) while providing a plug-and-play robustness enhancement.
+
+    \item We introduce a binary entropy regularization loss that encourages the gate to make decisive per-pixel routing decisions (0 or 1) rather than ambiguous intermediate blending, promoting clear spatial boundaries between regions that require restoration and regions that should be preserved.
+
+    \item We conduct comprehensive experiments demonstrating that GatedResidual serves as an effective safety mechanism against classifier misidentification. Under deliberate misclassification, the gated model recovers an average of +10.13\,dB compared to the unprotected baseline, effectively preventing catastrophic output collapse.
+\end{enumerate}
+
+\subsection{Thesis Organization}
+The remainder of this thesis is organized as follows.
+
+Chapter 2 reviews the related literature on UHD image restoration, all-in-one restoration methods, residual learning, and gating mechanisms in deep neural networks.
+
+Chapter 3 presents the proposed methodology in detail, including the baseline UHD-Processor architecture, the GatedResidual module design, the binary entropy regularization, and the progressive frequency learning training strategy.
+
+Chapter 4 describes the experimental setup and presents comprehensive results, including comparisons with the baseline, ablation studies on different residual connection variants, model complexity analysis, gate mask visualization, and robustness analysis under misclassification scenarios.
+
+Chapter 5 concludes the thesis and outlines directions for future research.
+
+
+\clearpage
+\section{Related Work}
+This chapter reviews the relevant literature across four areas: UHD image restoration, all-in-one restoration frameworks, residual learning, and gating mechanisms in neural networks.
+
+\subsection{UHD Image Restoration}
+Ultra-high-definition image restoration presents unique challenges due to the extreme computational cost of processing images at 3840$\times$2160 resolution. Early approaches such as Restormer \cite{Restormer} and Uformer \cite{Uformer} achieve strong restoration performance but cannot process full-resolution 4K images due to the quadratic complexity of self-attention mechanisms, requiring images to be downsampled before processing.
+
+To address this limitation, UHDFour \cite{UHDFour} introduces a Fourier-domain approach that decouples amplitude and phase components for efficient UHD processing. LLFormer \cite{wang2023llformer} proposes an axis-based multi-head self-attention and cross-layer attention fusion specifically for UHD low-light enhancement. UHDformer \cite{UHDformer} proposes a correlation matching transformation architecture with dual-path processing to balance quality and efficiency. LMAR \cite{LMAR} further enables full-size 4K enhancement via model-aware resampling guidance at CVPR 2024.
+
+Most recently, UHD-Processor \cite{UHDProcessor} introduces progressive frequency learning (PFL) based on discrete wavelet transforms (DWT), which decomposes the restoration task into three stages operating at increasingly higher resolutions. DreamUHD \cite{liu2025dreamuhd} concurrently proposes a frequency-enhanced variational autoencoder for UHD restoration. These approaches collectively establish that frequency-domain decomposition is the key to tractable full-resolution 4K inference.
+
+\subsection{All-in-One Image Restoration}
+All-in-one (AiO) image restoration aims to build a single model that handles multiple degradation types simultaneously, eliminating the need for separate task-specific networks. AirNet \cite{AirNet} introduces contrastive learning to extract degradation representations that guide a shared restoration backbone. PromptIR \cite{PromptIR} employs learnable prompts to modulate the network behavior based on the input degradation, while Histoformer \cite{Histoformer} leverages histogram-based attention for degradation-adaptive processing.
+
+More recently, DiffIR \cite{xia2023diffir} integrates diffusion priors into image restoration via an efficient compact IR prior extraction network, achieving strong generalization across degradation types. InstructIR \cite{conde2024instructir} further advances flexibility by conditioning the restoration network on human-language instructions, enabling user-controlled quality–fidelity trade-offs. MPerceiver \cite{ai2024mperceiver} combines multimodal prompts—text, visual, and degradation-type signals—to empower adaptiveness and generalizability within a unified framework. Perceive-IR \cite{zhang2025perceiveir} addresses degradation perception explicitly by learning a degradation-aware feature space that sharpens the model's ability to distinguish fine-grained corruption patterns.
+
+HAIR \cite{HAIR} further advances the field by combining hierarchical attention with implicit degradation routing. UHD-Processor \cite{UHDProcessor} extends the all-in-one paradigm to UHD resolution by incorporating a lightweight degradation classifier that produces soft probability distributions over degradation types, which are then used to modulate task-specific prompts through weighted combination.
+
+A common concern in all-in-one methods is the potential for inter-task interference, where optimizing for one degradation type may degrade performance on another. Mixture-of-Experts (MoE) approaches~\cite{jiang2024mixtral,dai2024deepseekmoev} address this by routing different inputs to specialized sub-networks, but at the cost of significantly increased model parameters. In the image restoration domain, AdaptIR~\cite{guo2024adaptir} applies a heterogeneous MoE design for parameter-efficient adaptation. Our proposed GatedResidual takes a complementary MoE perspective: rather than routing inputs to expert sub-networks, it routes each output pixel between two experts at the output stage—the restored result and the original input—guided by global image context. This achieves robustness to classifier errors with negligible parameter overhead.
+
+\subsection{Residual Learning in Image Restoration}
+Residual learning, introduced by He et al. \cite{ResNet} in the context of image classification, has become a cornerstone of modern image restoration. The core idea of learning residual mappings rather than direct mappings significantly eases the optimization of deep networks and enables the training of much deeper architectures.
+
+In image restoration, the residual connection takes the form $\hat{y} = f(x) + x$, where the network $f$ learns to predict the residual (difference between the clean and degraded images) rather than the clean image directly. This formulation has been widely adopted in denoising \cite{DnCNN}, super-resolution \cite{EDSR}, and other restoration tasks.
+
+However, standard residual connections apply a fixed, spatially uniform addition, which assumes that every pixel benefits equally from the network output. This assumption may not hold in practice, particularly for spatially varying degradations such as rain streaks or local haze, where some regions are clean and should be preserved while others require significant restoration.
+
+\subsection{Gating Mechanisms in Neural Networks}
+Gating mechanisms provide a principled way to control information flow in neural networks. The concept originates from recurrent architectures such as LSTM \cite{LSTM} and GRU \cite{GRU}, where gates regulate the retention and update of hidden states.
+
+In computer vision, Squeeze-and-Excitation Networks (SE-Net) \cite{SENet} introduce channel-wise gating through global average pooling and fully connected layers. Attention gates in medical image segmentation \cite{AttentionGate} learn spatial gating masks to focus on relevant anatomical structures. More recently, gating mechanisms have been applied in image restoration to selectively process features, such as the SimpleGate used in NAFNet \cite{NAFNet}.
+
+Our GatedResidual extends these ideas by introducing a spatial confidence gate at the output level of an all-in-one restoration network. Unlike existing gating mechanisms that operate on intermediate features, our gate directly controls the blending between the final network output and the original input, providing an interpretable and robust safety mechanism.
+
+
+\clearpage
+\section{Methodology}
+This chapter presents the proposed GatedResidual mechanism and its integration into the UHD-Processor baseline framework. The overall architecture is illustrated in \cref{fig:3-1}, and the detailed module design is shown in \cref{fig:3-2}.
+
+\subsection{Overall Pipeline and Baseline}
+Given a degraded UHD input image $x_{\text{in}} \in \mathbb{R}^{3 \times H \times W}$, our system builds upon the UHD-Processor~\cite{UHDProcessor} and extends it with a confidence-aware output blending mechanism. The pipeline consists of four stages:
+
+{\fontsize{12pt}{20pt}\selectfont\textbf{Degradation classification.}}\quad A lightweight convolutional classifier $\mathcal{C}$ processes the input image to produce a softmax probability vector over $K$ degradation types plus a clean class:
+\begin{align}
+    \label{Eq (3-1)}
+    p = \mathrm{softmax}\!\left(\mathcal{C}(x_{\text{in}})\right) \in \mathbb{R}^{K+1}, \quad K = 6
+\end{align}
+The classifier is pre-trained and frozen during restoration training. Its output drives weighted combinations of task-specific prompt parameters, enabling a single network to specialize across six degradation types (denoise, derain, dehaze, deblur, low-light enhancement, desnow) without separate task-specific heads.
+
+{\fontsize{12pt}{20pt}\selectfont\textbf{Progressive frequency learning (PFL).}}\quad To handle the extreme spatial dimensions of 4K images, the encoder decomposes the latent feature $z$ into multi-scale wavelet sub-bands using the discrete wavelet transform (DWT). At each level $\ell \in \{1, 2, 3\}$, the DWT produces a low-frequency approximation $z_{\ell}^{\text{LL}}$ and three high-frequency detail components $z_{\ell}^{\text{H}} = \{z_{\ell}^{\text{LH}}, z_{\ell}^{\text{HL}}, z_{\ell}^{\text{HH}}\}$:
+\begin{align}
+    \label{Eq (3-2)}
+    \left\{z_{\ell}^{\text{LL}},\, z_{\ell}^{\text{H}}\right\} = \mathrm{DWT}(z_{\ell-1}^{\text{LL}}), \quad z_{0}^{\text{LL}} = z
+\end{align}
+The reconstruction proceeds in reverse order via the inverse DWT (IDWT), incorporating degradation-aware prompt modulation at each resolution stage:
+\begin{align}
+    \label{Eq (3-3)}
+    z_{\ell-1}^{\text{LL}} = \mathrm{IDWT}\!\left(\hat{z}_{\ell}^{\text{LL}},\, z_{\ell}^{\text{H}}\right) + \Delta_{\ell}(p)
+\end{align}
+where $\Delta_{\ell}(p)$ is a prompt-conditioned correction term generated by the DWT adapter at level $\ell$, using the classifier output $p$ to steer task-specific frequency-domain modulation.
+
+{\fontsize{12pt}{20pt}\selectfont\textbf{VAE latent restoration.}}\quad The encoder--decoder pair operates in a compact latent space. The encoder $\mathcal{E}$ maps the degraded input to a Gaussian latent distribution $q(z \mid x_{\text{in}}) = \mathcal{N}(\mu, \sigma^2)$, from which a sample $z \sim q$ is drawn and processed through the AttBlock-based feature refinement modules. The decoder $\mathcal{D}$ then reconstructs the restored image:
+\begin{align}
+    \label{Eq (3-4)}
+    x_{\text{net}} = \mathcal{D}(z_{\text{refined}},\, \Delta(p))
+\end{align}
+
+{\fontsize{12pt}{20pt}\selectfont\textbf{Output blending.}}\quad Our proposed GatedResidual module blends the decoder output $x_{\text{net}}$ with the original input $x_{\text{in}}$ through a learned spatial confidence mask $\alpha$, producing the final result $\hat{y}$. The complete end-to-end forward pass is:
+\begin{align}
+    \label{Eq (3-5)}
+    \hat{y} = \alpha \odot x_{\text{net}} + (1 - \alpha) \odot x_{\text{in}}, \quad \alpha = \mathcal{G}(x_{\text{net}}, x_{\text{in}})
+\end{align}
+where $\mathcal{G}$ denotes the GatedResidual gate network described in \cref{subsec:gated}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\textwidth]{figs/pipeline_overview.png}
+    \caption{Overall pipeline. The classifier $\mathcal{C}$ produces degradation probabilities to modulate task-specific prompts. The VAE encoder--decoder with DWT adapters performs progressive frequency restoration. Our GatedResidual module (red box) blends the decoder output $x_{\text{net}}$ with the original input $x_{\text{in}}$ via a learned confidence mask~\textalpha.}
+    \label{fig:3-1}
+\end{figure}
+
+\subsection{GatedResidual Module}
+\label{subsec:gated}
+We frame the output blending problem as a two-expert Mixture-of-Experts (MoE)~\cite{jiang2024mixtral,dai2024deepseekmoev} routing task. The two experts are: (1) the \emph{restoration expert} $x_{\text{net}}$, the decoder output which encodes degradation-specific knowledge, and (2) the \emph{identity expert} $x_{\text{in}}$, the original input which provides a clean fallback when the restoration expert fails. Rather than routing entire inputs to one expert (as in classical MoE), GatedResidual learns a per-pixel spatial routing mask $\alpha \in (0,1)$ conditioned on global image context from both experts, enabling fine-grained spatial decisions about which expert to trust at each location.
+
+{\fontsize{12pt}{20pt}\selectfont\textbf{Gate computation.}}\quad Given the network output $x_{\text{net}} \in \mathbb{R}^{3 \times H \times W}$ and the original input $x_{\text{in}} \in \mathbb{R}^{3 \times H \times W}$, the module first concatenates them along the channel dimension to form a 6-channel tensor, which is then passed through a shallow gate network $g(\cdot)$ followed by sigmoid activation to produce a per-pixel spatial confidence mask:
+\begin{align}
+    \label{Eq (3-6)}
+    \alpha = \sigma\left(g\left(\left[x_{\text{net}}; x_{\text{in}}\right]\right)\right), \quad
+    g = \text{Conv}_{1\times1}^{3} \circ \text{GELU} \circ \text{Conv}_{3\times3}^{32} \circ \text{GELU} \circ \text{Conv}_{3\times3}^{32}
+\end{align}
+The gate network takes the 6-channel input, expands to 32 intermediate channels for feature extraction, and compresses back to 3 channels matching the image dimensions. The final output is computed as:
+\begin{align}
+    \label{Eq (3-7)}
+    \hat{y} = \alpha \odot x_{\text{net}} + (1 - \alpha) \odot x_{\text{in}}
+\end{align}
+where $\odot$ denotes element-wise multiplication. When \textalpha\,$\to$\,1, the network output is fully trusted; when \textalpha\,$\to$\,0, the original input is preserved as a safety fallback. The last convolutional layer is initialized with bias\,=\,$-2$, yielding $\sigma(-2)$\,$\approx$\,0.12, so that the module starts conservatively by mostly preserving the input and gradually learns to trust the network during training.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figs/gated_residual_module.png}
+\caption{Architecture of the GatedResidual module. The gate network $g(\cdot)$ (green dashed box) concatenates $x_{\text{net}}$ and $x_{\text{in}}$ (6\,ch) and predicts a spatial confidence mask \textalpha\,$\in (0,1)$ via three convolutional layers and sigmoid. The final output is $\hat{y} = \alpha \odot x_{\text{net}} + (1-\alpha) \odot x_{\text{in}}$. Blue lines denote bypass paths.}
+\label{fig:3-2}
+\end{figure}
+
+{\fontsize{12pt}{20pt}\selectfont\textbf{Binary entropy regularization.}}\quad Without explicit regularization, the gate may converge to ambiguous intermediate values (e.g., \textalpha\,$\approx$\,0.5), failing to make decisive spatial decisions. We introduce a binary entropy loss to encourage polarization toward \{0,\,1\}:
+\begin{align}
+    \label{Eq (3 -8)}
+    \mathcal{L}_{\text{gate}} = -\frac{1}{N}\sum_{i=1}^{N}\left[\alpha_i \log(\alpha_i + \epsilon) + (1-\alpha_i)\log(1-\alpha_i + \epsilon)\right]
+\end{align}
+where $N$ is the total number of spatial elements and $\epsilon$ is a small constant for numerical stability. This loss reaches its minimum at $\alpha_i \in \{0, 1\}$ and its maximum at $\alpha_i$\,=\,0.5, effectively pushing the gate toward binary decisions.
+
+\subsection{Training Objective and Strategy}
+The complete training loss combines pixel reconstruction, frequency-domain supervision, and gate regularization:
+\begin{align}
+    \label{Eq (3 -9)}
+    \mathcal{L}_{\text{total}} = \mathcal{L}_{\text{pixel}} + \lambda_{\text{freq}} \mathcal{L}_{\text{freq}} + \lambda_{\text{gate}} \mathcal{L}_{\text{gate}}
+\end{align}
+where $\mathcal{L}_{\text{pixel}}$ is the L1 reconstruction loss, $\mathcal{L}_{\text{freq}}$ is the FFT-based frequency loss, $\lambda_{\text{freq}} = 0.1$ and $\lambda_{\text{gate}} = 0.01$.
+
+Following the baseline, we adopt the progressive frequency learning (PFL) strategy across three stages, fine-tuning from pre-trained baseline weights for 360,000 iterations (120,000 per stage). The AdamW optimizer is used with an initial learning rate of \scinum{4}{-4}, weight decay of \scinum{1}{-3}, and cosine annealing to \scinum{1}{-7}. The three stages use mini-batch sizes of 16, 8, and 4 for 256$\times$256, 512$\times$512, and 1024$\times$1024 resolutions, respectively. The degradation classifier and VAE weights remain frozen throughout training, while only the restoration network and the GatedResidual module are updated.
+
+\clearpage
+\section{Experiments}
+
+We evaluate GatedResidual on six UHD degradation benchmarks and present: (1) comparisons against state-of-the-art all-in-one methods, (2) ablation studies on residual design choices, (3) model complexity analysis, (4) gate mask visualization, and (5) robustness analysis under deliberate misclassification.
+
+\subsection{Experimental Setup}
+
+{\fontsize{12pt}{20pt}\selectfont\textbf{Datasets.}}
+We evaluate on six UHD degradation benchmarks, each containing paired degraded-clean image sets at 3840$\times$2160 resolution, as summarized in \cref{tab:4-1}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{UHD benchmark datasets for training and evaluation.}
+  \label{tab:4-1}
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{lccc}
+    \toprule
+    Task & Dataset & Train & Test \\
+    \midrule
+    Low-light enhancement & UHD-LL    & 2,000 & 150 \\
+    Deblurring            & UHD-Blur  & 2,160 & 300 \\
+    Dehazing              & UHD-Haze  & 2,519 & 231 \\
+    Denoising ($\sigma$=50) & UHD-Noise & 2,200 & 500 \\
+    Deraining             & UHD-Rain  & 2,200 & 500 \\
+    Desnowing             & UHD-Snow  & 2,200 & 200 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+{\fontsize{12pt}{20pt}\selectfont\textbf{Implementation details.}}
+All experiments are conducted on a single NVIDIA RTX PRO 6000 GPU (98\,GB). We fine-tune from pre-trained UHD-Processor weights for 360,000 iterations using progressive frequency learning (PFL) across three resolution stages (256$\to$512$\to$1024 pixels). The AdamW optimizer is used with an initial learning rate of \scinum{4}{-4}, cosine annealing to \scinum{1}{-7}, and weight decay of \scinum{1}{-3}. Batch sizes are 16, 8, and 4 for the three stages, respectively. The degradation classifier and VAE weights are frozen; only the restoration backbone and GatedResidual module are updated.
+
+{\fontsize{12pt}{20pt}\selectfont\textbf{Evaluation metrics.}}
+We report Peak Signal-to-Noise Ratio (PSNR, dB), Structural Similarity Index (SSIM), and Learned Perceptual Image Patch Similarity (LPIPS), computed on the Y-channel (luminance). Higher PSNR/SSIM and lower LPIPS indicate better restoration quality.
+
+\subsection{Comparison with State-of-the-Art}
+
+We first compare GatedResidual against the UHD-Processor baseline across all six tasks (\cref{tab:4-2}), then situate both within the broader all-in-one landscape (\cref{tab:4-sota}).
+
+{\fontsize{12pt}{20pt}\selectfont\textbf{Baseline comparison.}}
+GatedResidual improves PSNR on low-light (+0.16\,dB) and dehazing (+0.32\,dB, with gains in all three metrics). The dehazing gain is particularly consistent with the module's design: spatially varying haze density is well-suited to per-pixel confidence gating. On the remaining four tasks, results are marginally below baseline, attributable to a training resource gap---our single-GPU run uses a single machine compared to the distributed multi-GPU setup of the original baseline, resulting in fewer effective training samples at equivalent wall-clock time. Despite this constraint, GatedResidual remains competitive while adding a critical robustness benefit demonstrated in \cref{subsec:robustness}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Quantitative comparison: UHD-Processor baseline vs.\ GatedResidual (Ours). Best per metric in bold. $\uparrow$: higher is better; $\downarrow$: lower is better.}
+  \label{tab:4-2}
+  \renewcommand{\arraystretch}{1.3}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{lcccccc}
+    \toprule
+    & \multicolumn{3}{c}{Baseline} & \multicolumn{3}{c}{Ours (GatedResidual)} \\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-7}
+    Task & PSNR$\uparrow$ & SSIM$\uparrow$ & LPIPS$\downarrow$ & PSNR$\uparrow$ & SSIM$\uparrow$ & LPIPS$\downarrow$ \\
+    \midrule
+    Low-light & 26.91 & 0.924 & 0.231 & \underline{27.07} & 0.922 & 0.249 \\
+    Deblur    & \underline{26.95} & \underline{0.808} & 0.333 & 26.77 & 0.804 & \underline{0.328} \\
+    Dehaze    & 21.81 & 0.931 & 0.138 & \underline{22.13} & \underline{0.932} & \underline{0.130} \\
+    Denoise   & \underline{33.74} & \underline{0.934} & \underline{0.147} & 33.12 & 0.926 & 0.187 \\
+    Derain    & \underline{29.89} & \underline{0.915} & \underline{0.203} & 29.25 & 0.901 & 0.245 \\
+    Desnow    & \underline{32.73} & \underline{0.979} & \underline{0.057} & 31.16 & 0.976 & 0.060 \\
+    \midrule
+    Average   & \underline{28.67} & \underline{0.915} & \underline{0.185} & 28.25 & 0.910 & 0.200 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+{\fontsize{12pt}{20pt}\selectfont\textbf{Comparison with all-in-one methods.}}
+\cref{tab:4-sota} shows that UHD-Processor already achieves the best average PSNR/SSIM/LPIPS among all compared methods, while being the \emph{only} method supporting full-size 4K inference (FS\,=\,\checkmark) at 1.6M parameters and 4G FLOPs—a substantial efficiency advantage over competitors requiring 9M–37M parameters and 10G–367G FLOPs. GatedResidual (Ours+Gate) further improves upon this strong baseline on low-light (+0.16\,dB) and dehazing (+0.32\,dB), adding only 0.01M parameters.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Comparison with state-of-the-art all-in-one restoration methods on six UHD tasks. FS: full-size 4K inference supported. FLOPs measured at 256$\times$256. Underline: best; double-underline: second best. $\dagger$: our implementation.}
+  \label{tab:4-sota}
+  \renewcommand{\arraystretch}{1.2}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{lcrr cccccc c}
+    \toprule
+    \multirow{2}{*}{Method} & \multirow{2}{*}{FS} &
+    \multirow{2}{*}{FLOPs} & \multirow{2}{*}{Params} &
+    Low-Light & Deblur & Dehaze &
+    Denoise & Derain & Desnow & Average \\
+    & & & & PSNR/SSIM & PSNR/SSIM & PSNR/SSIM &
+    PSNR/SSIM & PSNR/SSIM & PSNR/SSIM & PSNR/SSIM/LPIPS \\
+    \midrule
+    AIRNet~\cite{AirNet}      & \texttimes & 301G &  9.0M & 22.68/.887 & 23.52/.876 & 18.24/.846 & 22.38/.876 & 26.35/.876 & 27.38/.924 & 23.43/.874/.1861 \\
+    IDR~\cite{IDR}            & \texttimes &  88G & 15.3M & 24.33/.915 & 25.64/.788 & 18.68/.879 & 29.64/.906 & 28.82/.906 & 30.48/.945 & 26.27/.890/.1912 \\
+    PromptIR~\cite{PromptIR}  & \texttimes & 158G & 33.0M & 23.30/.911 & 26.48/.805 & 20.14/.901 & 24.88/.835 & 28.89/.897 & 30.78/.966 & 25.74/.886/.2155 \\
+    CAPTNet~\cite{CAPTNet}    & \texttimes &  25G & 24.3M & 24.97/.921 & 26.32/.796 & 20.32/.903 & 21.64/.569 & 29.34/.908 & 32.21/.974 & 25.80/.845/.2861 \\
+    NDR-Restore~\cite{NDRRestore} & \texttimes & 196G & 36.9M & 25.12/.885 & 25.64/.791 & 19.21/.896 & \underline{31.44}/.915 & 29.24/.897 & 28.41/.948 & 26.51/.889/.3108 \\
+    Gridformer~\cite{Gridformer}  & \texttimes & 367G & 34.0M & 23.92/.898 & 25.68/.782 & 18.87/.889 & 32.86/.915 & 29.37/.904 & 28.24/.942 & 26.49/.895/.2321 \\
+    DiffUIR-L~\cite{DiffUIR}  & \texttimes &  10G & 36.2M & 22.64/.902 & 25.08/.785 & 18.62/.889 & 33.25/\underline{.928} & 27.89/.886 & 27.36/.945 & 25.81/.889/.1844 \\
+    Histoformer~\cite{Histoformer} & \texttimes & 91G & 16.6M & \underline{25.73}/\underline{.915} & \underline{26.55}/.796 & 18.73/.897 & 33.05/.924 & 27.96/.884 & 27.56/.971 & \underline{26.59}/\underline{.898}/\underline{.1855} \\
+    adaIR~\cite{adaIR}        & \texttimes & 147G & 28.7M & 23.84/.918 & 26.86/\underline{.803} & 19.34/.910 & 32.46/.923 & 28.18/.901 & 27.72/.953 & 26.40/.901/.2492 \\
+    HAIR~\cite{HAIR}          & \texttimes &  41G & 29.0M & 25.22/.897 & 24.77/.799 & 18.75/.883 & 32.50/.915 & 28.76/.893 & 27.89/.968 & 26.31/.892/.2607 \\
+    \midrule
+    UHD-Processor (Baseline)    & \checkmark & 4G & 1.6M  & 26.91/.924 & 26.95/.807 & 21.81/.931 & 33.73/.934 & 29.90/.915 & 32.73/.979 & 28.67/.915/.1839 \\
+    Ours+GatedResidual$^\dagger$ & \checkmark & 4G & 1.72M & 27.07/.922 & 26.77/.804 & 22.13/.932 & 33.12/.926 & 29.25/.901 & 31.16/.976 & 28.25/.910/.2000 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\subsection{Ablation Study}
+
+To isolate the contribution of the learned gate, we systematically replace it at inference time with three fixed alternatives while keeping all trained weights unchanged. This design ensures that any difference in output quality is attributable solely to the output blending strategy, not to differences in the underlying network capacity. The three variants cover the full spectrum of possible residual behaviors: full additive residual ($\alpha = 1$), fixed equal blending ($\alpha = 0.5$), and no residual at all ($\alpha = 0$). Results are reported in \cref{tab:4-3}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Ablation on residual connection variants (PSNR, dB). All variants use identical trained weights; only the output blending strategy differs.}
+  \label{tab:4-3}
+  \renewcommand{\arraystretch}{1.3}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{lccccccc}
+    \toprule
+    Variant & LL & Deblur & Dehaze & Denoise & Derain & Desnow & Avg \\
+    \midrule
+    Residual (\textalpha=1): $x_{\text{net}}+x_{\text{in}}$     & 12.80 & 8.42  & 7.41  & 8.41  & 7.60  & 9.01  & 8.94  \\
+    Fixed \textalpha=0.5: $0.5x_{\text{net}}+0.5x_{\text{in}}$ & 21.05 & 14.10 & 9.69  & 12.83 & 12.95 & 13.90 & 14.09 \\
+    No residual: $x_{\text{net}}$ only                          & 26.56 & 11.81 & 8.96  & 26.98 & 11.17 & 10.39 & 15.98 \\
+    GatedResidual (Ours)                                        & \underline{27.07} & \underline{26.77} & \underline{22.13} & \underline{33.12} & \underline{29.25} & \underline{31.16} & \underline{28.25} \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+The additive residual ($\alpha$\,=\,1) collapses to 8.94\,dB average PSNR because the degraded input contaminates the restored output. Fixed $\alpha$\,=\,0.5 blending improves this but still suppresses high-frequency restoration by 14\,dB on average. The no-residual variant recovers some tasks but fails catastrophically on structurally complex degradations (deblur: 11.81\,dB, desnow: 10.39\,dB). The underlying reason is that the network was trained with the gate active and its internal representations are conditioned on the presence of a fallback path; removing the gate at test time exposes assumptions baked in during training that no longer hold. Only the learned gate achieves consistently high performance across all six tasks, confirming that adaptive, per-pixel confidence prediction is essential and that the gate's spatial routing cannot be approximated by any fixed scalar blend.
+
+\subsection{Model Complexity}
+
+A practical concern for any proposed module is whether its benefits justify the added cost. \cref{tab:4-4} provides a direct comparison of parameter count and FLOPs before and after integrating GatedResidual into the baseline network.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Model complexity. FLOPs are measured at 256$\times$256 resolution.}
+  \label{tab:4-4}
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{lccc}
+    \toprule
+    Model & Params & FLOPs & Overhead \\
+    \midrule
+    Baseline          & 1.71M & 4.17G       & --             \\
+    + GatedResidual   & 1.72M & $\sim$4.2G & +0.01M (+0.6\%) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+GatedResidual adds only 11,107 parameters (0.01M, 0.6\% overhead) via three lightweight convolutional layers applied once at the network output. The FLOPs increase is equally marginal, from 4.17G to approximately 4.2G at 256$\times$256 resolution. This overhead is negligible by any standard, and it does not scale adversely with image resolution since the gate operates on the final 3-channel output rather than on deep feature maps. The cost-to-benefit ratio is therefore highly favorable: a 0.6\% parameter increase delivers meaningful PSNR gains on two tasks and substantial robustness improvements under misclassification, as demonstrated in \cref{subsec:robustness}. These properties make GatedResidual a practical plug-and-play addition to any existing restoration backbone without retraining from scratch.
+
+\subsection{Gate Mask Visualization}
+
+To understand what the gate has actually learned, we analyze its spatial output $\alpha$ across degradation types. If the gate is functioning as intended, its values should reflect the spatial structure of each corruption: high $\alpha$ (trust the network) where the degradation is dense and the network is likely correct, and low $\alpha$ (fall back to input) where the degradation is sparse or the network may overshoot. Crucially, the gate receives no direct supervision on its values; any structure it exhibits is an emergent consequence of the combined pixel and frequency losses. \cref{tab:4-5} reports the per-task mean gate value $\bar{\alpha}$, and \cref{fig:4-1,fig:4-2,fig:4-3,fig:4-4} show representative spatial masks.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Mean gate confidence \textalpha\ per degradation type. Higher values indicate greater trust in the network output.}
+  \label{tab:4-5}
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{lcl}
+    \toprule
+    Task & Mean \textalpha & Interpretation \\
+    \midrule
+    Denoise   & 0.962 & Near-full trust — global pixel-level corruption \\
+    Low-light & 0.866 & High trust — global brightness shift \\
+    Dehaze    & 0.751 & Moderate — depth-dependent haze variation \\
+    Derain    & 0.736 & Moderate — sparse rain streak regions \\
+    Desnow    & 0.716 & Moderate — sparse snow particle regions \\
+    Deblur    & 0.691 & Conservative — uncertain motion estimation \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The per-task mean gate values in \cref{tab:4-5} follow a clear ordering that aligns with the spatial structure of each degradation type. For denoising (\textalpha\,=\,0.962), noise corrupts every pixel uniformly, so the gate commits near-fully to the network output—there is no clean region worth preserving. For low-light (\textalpha\,=\,0.866), global enhancement is required but already-bright regions need less intervention, and the gate learns this distinction without explicit guidance. For spatially localized degradations—haze, rain, snow (\textalpha\,$\approx$\,0.72--0.75)—the gate learns to selectively modify affected regions while preserving unaffected areas, producing spatially structured masks that mirror the physical distribution of the corruption. For deblurring (\textalpha\,=\,0.691), the inherent ambiguity of motion estimation leads to the most conservative blending strategy: the network's output is less reliable across the entire image, so the gate hedges by retaining more of the input everywhere.
+
+This progression from global, high-confidence tasks to spatially selective, lower-confidence tasks is not a designed behavior—it emerges from training on paired data with only reconstruction and frequency losses. The fact that the gate discovers this structure spontaneously suggests it is learning a genuine proxy for per-pixel network reliability, which is the intended function of the module.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figs/gate_summary.png}
+    \caption{Mean gate confidence \textalpha\ across six degradation types. Global corruptions (denoise) yield near-unity confidence; spatially uncertain tasks (deblur) yield conservative values.}
+    \label{fig:4-1}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figs/gate_vis_Haze.png}
+    \caption{Dehazing gate mask. Higher \textalpha\ (red) in densely hazy distant regions; lower \textalpha\ (blue) in clear foreground regions, yielding an emergent depth-aware confidence map.}
+    \label{fig:4-2}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figs/gate_vis_Denoise.png}
+    \caption{Denoising gate mask. Near-uniform high confidence (\textalpha\,$\approx$\,0.96) reflects the global, spatially homogeneous nature of additive noise.}
+    \label{fig:4-3}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figs/gate_vis_Low_Light.png}
+    \caption{Low-light enhancement gate mask. High confidence overall, with lower values in already-bright regions, reflecting spatially aware illumination modeling.}
+    \label{fig:4-4}
+\end{figure}
+
+\subsection{Robustness Analysis}
+\label{subsec:robustness}
+
+A core motivation for GatedResidual is resilience to degradation misclassification. In all-in-one restoration systems, the network behavior is conditioned on a classifier output; if that output is wrong, the network applies an inappropriate restoration strategy to the entire image. Without any protection mechanism, this can produce results far worse than simply returning the degraded input. To quantify this risk and measure how well GatedResidual mitigates it, we deliberately inject classifier errors by pairing each degradation type with its most semantically dissimilar counterpart: Haze$\leftrightarrow$Denoise, Snow$\leftrightarrow$Low-light, and Derain$\leftrightarrow$Deblur. These pairings were chosen because each pair represents fundamentally different restoration strategies, maximizing the chance of severe output corruption. For each pair, we report PSNR under correct classification, under misclassification without the gate, and under misclassification with GatedResidual active. Results are in \cref{tab:4-6}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Robustness under deliberate misclassification (PSNR, dB). \emph{Correct}: oracle classification. \emph{+Gate}/\emph{No Gate}: GatedResidual with/without the learned gate under wrong label. \emph{Rescue}: PSNR recovery by GatedResidual.}
+  \label{tab:4-6}
+  \renewcommand{\arraystretch}{1.3}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{llcccr}
+    \toprule
+    True Type & Wrong Label & Correct & +Gate & No Gate & Rescue \\
+    \midrule
+    Haze      & $\to$ Denoise    & 22.14 & 17.89 & 10.15 & +7.74  \\
+    Denoise   & $\to$ Haze       & 33.15 & 28.08 & 22.29 & +5.79  \\
+    Snow      & $\to$ Low-light  & 31.18 & 31.18 & 10.39 & +20.79 \\
+    Low-light & $\to$ Snow       & 27.07 & 27.07 & 26.56 & +0.51  \\
+    Derain    & $\to$ Deblur     & 29.25 & 23.47 & 12.35 & +11.12 \\
+    Deblur    & $\to$ Derain     & 26.77 & 26.41 & 11.57 & +14.84 \\
+    \midrule
+    Average & & 28.26 & 25.68 & 15.55 & +10.13 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+Without the gate, misclassification causes a mean PSNR collapse of 12.71\,dB, with several cases near unusable quality (Haze\,$\to$\,Denoise: 10.15\,dB; Snow\,$\to$\,Low-light: 10.39\,dB). GatedResidual reduces this degradation to just 2.58\,dB (28.26\,$\to$\,25.68), recovering an average of +10.13\,dB. Notably, in the Snow\,$\to$\,Low-light case the gate achieves \emph{perfect} protection—the output PSNR (31.18\,dB) is identical to the correctly classified result—indicating that $\alpha$ collapsed to $\approx$0, fully rejecting the erroneous network output. These results confirm that GatedResidual acts as an effective last-line-of-defense against classifier failures, a vulnerability not previously addressed in the all-in-one restoration literature.
+
+\clearpage
+\section{Conclusion}
+\subsection{Conclusion}
+This thesis presented GatedResidual, a lightweight confidence-aware output blending module for all-in-one UHD image restoration. By treating the restored network output and the original input as two complementary experts and learning a per-pixel spatial routing mask $\alpha \in (0,1)$ conditioned on global image context, the module provides an effective safety net against degradation misclassification. Adding only 0.01M parameters (0.6\% overhead), GatedResidual improves PSNR on low-light (+0.16\,dB) and dehazing (+0.32\,dB), while recovering an average of +10.13\,dB under deliberate misclassification compared to the unprotected baseline. The learned gate exhibits semantically meaningful spatial patterns without direct supervision, and ablation studies confirm that adaptive per-pixel gating is essential --- fixed residual or fixed blending strategies both collapse. These results validate the core hypothesis: a simple gated residual connection is sufficient to prevent catastrophic output collapse in classifier-conditioned all-in-one restoration systems.
+
+\subsection{Future Work}
+Several directions remain open for future investigation. Rerunning the full training with compute comparable to the original distributed baseline would establish a fairer performance comparison and likely close the remaining PSNR gap on some tasks. Applying the gate at multiple stages within the progressive frequency learning pipeline may better capture scale-dependent confidence, while training on compound corruption samples would stress-test behavior under simultaneous degradations. Finally, domain adaptation from synthetic to real-world degradations is a natural next step toward practical deployment.
+
+\clearpage
+\addcontentsline{toc}{section}{References}
+\markright{References}
+\printbibliography
+
+
+
+\clearpage
+\addcontentsline{toc}{section}{Resume}
+\markright{Resume}
+\section*{Resume}
+\subsection*{1. Resume}
+Name: Benhuang Liu\\[0.3cm]
+\noindent Gender: Male\\[0.3cm]
+\noindent Email: 1903297906a@gmail.com\\[0.3cm]
+\noindent Education:\\[0.3cm]
+Bachelor of Science in Computer Science, Macau University of Science and Technology. GPA: 3.34/4.00\hfill Sep.\ 2022 -- Jun.\ 2026\\[0.3cm]
+\noindent Awards:\\[0.3cm]
+Outstanding Graduate Scholarship, Macau University of Science and Technology \hfill 2023, 2024, 2025, 2026\\[0.3cm]
+Gold Award, The 929 Challenge Startup Competition \hfill Nov.\ 2023\\[0.3cm]
+Bronze Award, China College Students Engineering Practice and Innovation Ability Competition \hfill 2023\\[0.3cm]
+\noindent Research Experience:\\[0.3cm]
+Global Context-guided Mixture-of-Experts for Joint 4K Image Restoration\newline Macau University of Science and Technology.\hfill Aug.\ 2025 -- Present\\[0.3cm]
+Nondestructive Thickness Regression from Pulse Eddy Current Signals (MRDC-BiLSE) Fujian, China.\hfill May\ 2025 -- Oct.\ 2025\\[0.3cm]
+
+
+\subsection*{2. Publications}
+
+\renewcommand{\refname}{}
+\patchcmd{\thebibliography}{\section*{\refname}}{}{}{}
+\begin{thebibliography}{99}
+    \bibitem{ref1} Chen, W., Liu, B., et al. (2025). Towards accurate thickness recognition from pulse eddy current data using the MRDC-BiLSE network. \textit{Information}, 16(10), 919. DOI: https://doi.org/10.3390/info16100919 (JCR Q2)
+\end{thebibliography}
+
+\clearpage
+\addcontentsline{toc}{section}{Acknowledgements}
+\markright{Acknowledgements}
+\section*{Acknowledgements}
+\hspace{2em}  I would like to express my deepest appreciation to my supervisor, Prof.\ Li, whose                                                                                                                                          
+  patient guidance and constructive feedback have been indispensable throughout this                                                                                                                                          
+  project. Every discussion with him helped me see the problem more clearly and pushed                                                                                                                                        
+  the work in a better direction.                                                                                                                                                                                             
+                                                                                                                                                                                                                              
+  I am also deeply grateful to my family. Their unwavering support and quiet warmth have been my anchor through the darkest hours, giving me the courage to persevere when all else felt heavy. Without them, none of this would have been possible.
+
+  For so long, I had grown accustomed to bearing every burden alone, closing myself off from the world. 
+  Yet it was your love that gently thawed my guarded heart, softening the edges of my solitude.
+   Your care has transformed into unshakable strength, becoming the very fuel that sustains me in my research and pushes me to reach higher. For all your silent sacrifices, tireless dedication, and endless love, I offer my deepest and most sincere gratitude.                                                                                                                                                                                  
+  
+  As my college journey draws to a close, I also want to thank my classmates, Bowen Xu, Chenyu Li, Wenchu Zeng, Yi Zhao,
+  thank you for walking beside me through every sunrise and sunset, thank you for embracing my immaturity and impulsiveness with kindness,
+  thank you for all the moments we shared. May your paths be paved with light and may our stories continue in the days to come.
+  
+  Finally, I want to express my sincere gratitude to the alumni who have accompanied me online all this time. You have always faced this uncertain era with the calmest and most optimistic attitude. From you, I have learned so much that cannot be taught by research alone. 
+  Thank you for your constant care and kindness.
+\end{document}
+

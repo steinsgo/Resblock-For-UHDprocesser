@@ -40,7 +40,7 @@ python inference.py -c $CFG -w $PTH \
 python calculate_mean.py \
     --pred_dir $OUT_ROOT/LL \
     --gt_dir $DATASET/UHD_LL/testing_set/gt \
-    --test_y_channel --crop_border 4 --lpips
+    --test_y_channel --crop_border 0 --lpips
 
 # ── Deblur ──────────────────────────────────────
 echo ""
@@ -51,7 +51,7 @@ python inference.py -c $CFG -w $PTH \
 python calculate_mean.py \
     --pred_dir $OUT_ROOT/deblur \
     --gt_dir $DATASET/UHD_deblur/test/gt300 \
-    --test_y_channel --crop_border 4 --lpips
+    --test_y_channel --crop_border 0 --lpips
 
 # ── Haze ────────────────────────────────────────
 echo ""
@@ -62,7 +62,7 @@ python inference.py -c $CFG -w $PTH \
 python calculate_mean.py \
     --pred_dir $OUT_ROOT/haze \
     --gt_dir $DATASET/UHD_haze/test/gt \
-    --test_y_channel --crop_border 4 --lpips
+    --test_y_channel --crop_border 0 --lpips
 
 # ── Denoise ─────────────────────────────────────
 echo ""
@@ -73,7 +73,7 @@ python inference.py -c $CFG -w $PTH \
 python calculate_mean.py \
     --pred_dir $OUT_ROOT/denoise \
     --gt_dir $DATASET/UHD_noise/test \
-    --test_y_channel --crop_border 4 --lpips
+    --test_y_channel --crop_border 0 --lpips
 
 # ── Derain ──────────────────────────────────────
 echo ""
@@ -84,7 +84,7 @@ python inference.py -c $CFG -w $PTH \
 python calculate_mean.py \
     --pred_dir $OUT_ROOT/derain \
     --gt_dir $DATASET/UHD_rain/test/target \
-    --test_y_channel --crop_border 4 --lpips
+    --test_y_channel --crop_border 0 --lpips
 
 # ── Snow ────────────────────────────────────────
 echo ""
@@ -95,7 +95,7 @@ python inference.py -c $CFG -w $PTH \
 python calculate_mean.py \
     --pred_dir $OUT_ROOT/snow \
     --gt_dir $DATASET/UHD_snow/test/gt \
-    --test_y_channel --crop_border 4 --lpips
+    --test_y_channel --crop_border 0 --lpips
 
 echo ""
 echo "============================================"

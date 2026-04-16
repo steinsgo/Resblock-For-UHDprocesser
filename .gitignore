@@ -1,2 +1,38 @@
+# Python cache
 __pycache__/
-.pdf
+*.pyc
+*.pyo
+*.pyd
+
+# PDF / compiled outputs
+*.pdf
+*.aux
+*.log
+*.out
+*.toc
+*.bbl
+*.bcf
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.run.xml
+*.lof
+*.lot
+
+# Large model weights / datasets (don't upload to GitHub)
+weight/
+*.pth
+*.pt
+*.ckpt
+*.state
+experiments/
+dataset/
+
+# Zip archives
+*.zip
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store

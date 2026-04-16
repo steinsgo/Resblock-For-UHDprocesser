@@ -173,6 +173,11 @@ train:
     type: FFTLoss
     loss_weight: !!float 0.1
 
+  # Gated Residual entropy regularisation weight
+  # Encourages the gate mask to be decisive (near 0 or 1).
+  # Set to 0 to disable.
+  gate_reg_weight: !!float 0.01
+
 
   perceptual_opt:
     type: LPIPSLoss

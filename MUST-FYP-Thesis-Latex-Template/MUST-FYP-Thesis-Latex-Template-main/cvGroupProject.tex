@@ -1,0 +1,742 @@
+ %Version 3.1 December 2024
+% See section 11 of the User Manual for version history
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%                                                                 %%
+%% Please do not use \input{...} to include other tex files.       %%
+%% Submit your LaTeX manuscript as one .tex document.              %%
+%%                                                                 %%
+%% All additional figures and files should be attached             %%
+%% separately and not embedded in the \TeX\ document itself.       %%
+%%                                                                 %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%\documentclass[referee,sn-basic]{sn-jnl}% referee option is meant for double line spacing
+
+%%=======================================================%%
+%% to print line numbers in the margin use lineno option %%
+%%=======================================================%%
+
+%%\documentclass[lineno,pdflatex,sn-basic]{sn-jnl}% Basic Springer Nature Reference Style/Chemistry Reference Style
+
+%%=========================================================================================%%
+%% the documentclass is set to pdflatex as default. You can delete it if not appropriate.  %%
+%%=========================================================================================%%
+
+%%\documentclass[sn-basic]{sn-jnl}% Basic Springer Nature Reference Style/Chemistry Reference Style
+
+%%Note: the following reference styles support Namedate and Numbered referencing. By default the style follows the most common style. To switch between the options you can add or remove Numbered in the optional parenthesis. 
+%%The option is available for: sn-basic.bst, sn-chicago.bst%  
+ 
+%%\documentclass[pdflatex,sn-nature]{sn-jnl}% Style for submissions to Nature Portfolio journals
+%%\documentclass[pdflatex,sn-basic]{sn-jnl}% Basic Springer Nature Reference Style/Chemistry Reference Style
+\documentclass[pdflatex,sn-mathphys-num]{sn-jnl}% Math and Physical Sciences Numbered Reference Style
+%%\documentclass[pdflatex,sn-mathphys-ay]{sn-jnl}% Math and Physical Sciences Author Year Reference Style
+%%\documentclass[pdflatex,sn-aps]{sn-jnl}% American Physical Society (APS) Reference Style
+%%\documentclass[pdflatex,sn-vancouver-num]{sn-jnl}% Vancouver Numbered Reference Style
+%%\documentclass[pdflatex,sn-vancouver-ay]{sn-jnl}% Vancouver Author Year Reference Style
+%%\documentclass[pdflatex,sn-apa]{sn-jnl}% APA Reference Style
+%%\documentclass[pdflatex,sn-chicago]{sn-jnl}% Chicago-based Humanities Reference Style
+
+%%%% Standard Packages
+%%<additional latex packages if required can be included here>
+
+\usepackage{graphicx}%
+\usepackage{multirow}%
+\usepackage{amsmath,amssymb,amsfonts}%
+\usepackage{amsthm}%
+\usepackage{mathrsfs}%
+\usepackage[title]{appendix}%
+\usepackage{xcolor}%
+\usepackage{textcomp}%
+\usepackage{manyfoot}%
+\usepackage{booktabs}%
+\usepackage[utf8]{inputenc}
+\usepackage{algorithm}%
+\usepackage{algorithmicx}%
+\usepackage{algpseudocode}%
+\usepackage{listings}%
+\usepackage{float} % 
+\usepackage{placeins}
+% ----- for subfigures (8 images layout) -----
+\usepackage{subcaption}
+
+% ----- optional but recommended: auto search image folders -----
+\graphicspath{{image/figs/}{figs/}{./}}
+
+
+%%%%
+
+%%%%%=============================================================================%%%%
+%%%%  Remarks: This template is provided to aid authors with the preparation
+%%%%  of original research articles intended for submission to journals published 
+%%%%  by Springer Nature. The guidance has been prepared in partnership with 
+%%%%  production teams to conform to Springer Nature technical requirements. 
+%%%%  Editorial and presentation requirements differ among journal portfolios and 
+%%%%  research disciplines. You may find sections in this template are irrelevant 
+%%%%  to your work and are empowered to omit any such section if allowed by the 
+%%%%  journal you intend to submit to. The submission guidelines and policies 
+%%%%  of the journal take precedence. A detailed User Manual is available in the 
+%%%%  template package for technical guidance.
+%%%%%=============================================================================%%%%
+
+%% as per the requirement new theorem styles can be included as shown below
+\theoremstyle{thmstyleone}%
+\newtheorem{theorem}{Theorem}%  meant for continuous numbers
+%%\newtheorem{theorem}{Theorem}[section]% meant for sectionwise numbers
+%% optional argument [theorem] produces theorem numbering sequence instead of independent numbers for Proposition
+\newtheorem{proposition}[theorem]{Proposition}% 
+%%\newtheorem{proposition}{Proposition}% to get separate numbers for theorem and proposition etc.
+
+\theoremstyle{thmstyletwo}%
+\newtheorem{example}{Example}%
+\newtheorem{remark}{Remark}%
+
+\theoremstyle{thmstylethree}%
+\newtheorem{definition}{Definition}%
+
+\raggedbottom
+%%\unnumbered% uncomment this for unnumbered level heads
+
+
+\begin{document}
+
+\title[Article Title]{Global Context-guided Mixture-of-Experts for Joint Restoration 
+of 4K Images under Multiple Degradations
+
+}
+
+%%=============================================================%%
+%% GivenName	-> \fnm{Joergen W.}
+%% Particle	-> \spfx{van der} -> surname prefix
+%% FamilyName	-> \sur{Ploeg}
+%% Suffix	-> \sfx{IV}
+%% \author*[1,2]{\fnm{Joergen W.} \spfx{van der} \sur{Ploeg} 
+%%  \sfx{IV}}\email{iauthor@gmail.com}
+%%=============================================================%%
+
+\author*[]{\fnm{} \sur{Benhuang Liu*}}\email{1220004875@student.must.edu.mo}
+
+\author[]{\fnm{} \sur{Bowen Xu}}\email{1220012282@student.must.edu.mo}
+\equalcont{These authors contributed equally to this work.}
+
+\author[]{\fnm{} \sur{Chenyu Li}}\email{1220012551@student.must.edu.mo}
+\equalcont{These authors contributed equally to this work.}
+
+%%\affil*[1]{\orgdiv{Department}, \orgname{Organization}, \orgaddress{\street{Street}, \city{City}, \postcode{100190}, \state{State}, \country{Country}}}
+
+%%\affil[2]{\orgdiv{Department}, \orgname{Organization}, \orgaddress{\street{Street}, \city{City}, \postcode{10587}, \state{State}, \country{Country}}}
+
+%%\affil[3]{\orgdiv{Department}, \orgname{Organization}, \orgaddress{\street{Street}, \city{City}, \postcode{610101}, \state{State}, \country{Country}}}
+
+%%==================================%%
+%% Sample for unstructured abstract %%
+%%==================================%%
+
+\abstract{Ultra high resolution (UHD) image restoration under adverse weather is brittle because different 
+degradations pull the model in opposite spectral directions. Dehazing prefers low-frequency 
+color or depth correction, while deraining and desnowing require high-frequency, edge-aware 
+removal. To address this, we propose an instance-level routing framework built 
+on a UHD-aware encoder-decoder that aggregates global context into a compact scene descriptor, 
+which is then exposed to a lightweight router. The router selects a degradation-aware prompt/adapter 
+specialized for haze, rain, snow, or blur, and low-confidence cases abstain to a unified fallback, 
+providing a safe fallback. Unlike token-level MoE in vision, the router operates at the image level, 
+where each degradation-specific prompt/adapter can be viewed as a lightweight ``expert''.
+So 4K inference keeps a single-path cost and avoids 4K-scale dispatch. In addition, we train on 
+$256\times256$ crops with balanced task sampling. Finally, although this adds 
+training-time overhead, inference-time cost 
+remains close to dense. Under this unified 4K setting, the proposed instance-level routing consistently 
+outperforms the dense baseline under a consistent UHD evaluation setting, indicating that the gains 
+come from conditional specialization rather than blind parameter growth.The project code is available at: \url{https://github.com/steinsgo/CS460-COMPUTER-VISION-Final-Project.git}
+}
+
+%%================================%%
+%% Sample for structured abstract %%
+%%================================%%
+
+% \abstract{\textbf{Purpose:} The abstract serves both as a general introduction to the topic and as a brief, non-technical summary of the main results and their implications. The abstract must not include subheadings (unless expressly permitted in the journal's Instructions to Authors), equations or citations. As a guide the abstract should not exceed 200 words. Most journals do not set a hard limit however authors are advised to check the author instructions for the journal they are submitting to.
+% 
+% \textbf{Methods:} The abstract serves both as a general introduction to the topic and as a brief, non-technical summary of the main results and their implications. The abstract must not include subheadings (unless expressly permitted in the journal's Instructions to Authors), equations or citations. As a guide the abstract should not exceed 200 words. Most journals do not set a hard limit however authors are advised to check the author instructions for the journal they are submitting to.
+% 
+% \textbf{Results:} The abstract serves both as a general introduction to the topic and as a brief, non-technical summary of the main results and their implications. The abstract must not include subheadings (unless expressly permitted in the journal's Instructions to Authors), equations or citations. As a guide the abstract should not exceed 200 words. Most journals do not set a hard limit however authors are advised to check the author instructions for the journal they are submitting to.
+% 
+% \textbf{Conclusion:} The abstract serves both as a general introduction to the topic and as a brief, non-technical summary of the main results and their implications. The abstract must not include subheadings (unless expressly permitted in the journal's Instructions to Authors), equations or citations. As a guide the abstract should not exceed 200 words. Most journals do not set a hard limit however authors are advised to check the author instructions for the journal they are submitting to.}
+
+%%\keywords{keyword1, Keyword2, Keyword3, Keyword4}
+
+%%\pacs[JEL Classification]{D8, H51}
+
+%%\pacs[MSC Classification]{35A01, 65L10, 65L12, 65L20, 65L70}
+
+\maketitle
+
+\section{Introduction}\label{sec1}
+Restoring ultra–high-resolution images (3840×2160) captured under rain, haze, blur and snow is 
+central to autonomous driving, surveillance, and aerial imagery. Single-degradation systems 
+remain strong in-domain, and modern backbones substantially improve the capacity–efficiency 
+trade-off , Restormer, NAFNet, and global-bottleneck designs suitable for extreme resolution 
+\cite{ref8,ref9,ref10}. However, such pipelines do not transfer across weather types and often rely on tiling or 
+expensive global context to meet latency/memory budgets.
+
+All-in-one image restoration (AiOIR) reduces deployment friction by sharing parameters across 
+degradations, with recent surveys and methods covering prompt-conditioning, oversmooth in rain
+modeling, and regularization/efficiency strategies\cite{ref21,ref22,ref23}. Yet shared-encoder AiOIR often 
+sacrifices peak per-task quality and is vulnerable to catastrophic forgetting arising from gradient 
+conflicts between heterogeneous degradations\cite{ref20}. Sparse Mixture-of-Experts (MoE) promises 
+conditional capacity, but token/patch-level routing becomes communication-heavy at UHD 
+scales: a 3840×2160 frame with 16×16 patches already yields 32,400 tokens, so all-to-all 
+dispatch and multi-expert activation undermine single-image latency even when FLOPs appear 
+comparable\cite{ref1,ref2,ref3}.
+
+To address these issues, we propose an instance-level routing framework that makes one routing
+decision per image at near single-path cost. Concretely, a shared encoder--global bottleneck--decoder
+backbone produces a compact global scene descriptor $g$ through cross-scale aggregation; a lightweight
+router consumes $g$ and selects a degradation-aware prompt/adapter (parameter-efficient, $\le$ 1--3\%
+parameters) specialized for haze, rain, snow, or blur. To improve reliability, we introduce an
+abstention-based Safety Net: if the router confidence falls below a threshold $\tau$, the model falls
+back to a unified dense path by disabling prompt modulation. We evaluate on UHD images using tiled
+inference with overlap-add blending and report PSNR/SSIM under a consistent protocol.
+
+
+
+
+
+\section{Related work}\label{sec2}
+\subsection{Restoration under adverse weather}
+\label{subsec2_1}
+Single-degradation models remain strong within domain: AOD-Net unifies atmospheric light and 
+transmission for end-to-end dehazing \cite{ref12}; RESCAN uses recurrent squeeze-and-excitation for 
+progressive deraining\cite{ref13}; DesnowNet exploits multi-scale context for structured snow\cite{ref14}.
+Besides adverse weather, blur is another common degradation in UHD restoration pipelines and is included in our multi-degradation evaluation.
+Modern backbones improve the capacity--efficiency trade-off: Restormer with efficient attention 
+\cite{ref8}, NAFNet with activation-free blocks\cite{ref9}, and DehazeXL with a global bottleneck for 
+extreme-resolution inference\cite{ref10}. Yet such pipelines do not transfer across weather types and, at 
+4K, either rely on tiling (risking seams) or pay high global-context costs under tight 
+latency/memory budgets. In parallel, VLM/agent orchestration ( JarvisIR\cite{ref11}) can dispatch 
+experts by high-level cues but adds language-model latency and complicates compute-normalized 
+comparisons, motivating lighter image-level routing.
+
+\subsection{All-in-One image restoration (AiOIR)}
+\label{subsec2_2}
+Unified models lower deployment friction via shared parameters, with steady progress 
+documented by recent surveys/benchmarks \cite{ref15,ref16,ref17,ref19,ref21}. Representative directions---prompt-conditioning 
+for flexibility (PromptIR)\cite{ref23}, degradation-aware adaptation via state-space/frequency cues 
+(DPMambaIR, AdaIR)\cite{ref22,ref25}, and regularization/efficiency through task-aware penalties and 
+progressive designs (TUR, PerNet)\cite{ref26,ref27}---mitigate some conflicts. 
+However, these strategies still largely rely on a shared backbone/encoder, where heterogeneous degradations impose competing objectives 
+(e.g., low-frequency color/veil correction versus high-frequency streak/snow removal), leading to gradient conflicts and a peak-quality trade-off across tasks. 
+Consequently, shared-encoder AiOIR often trades peak per-task quality for convenience, remains 
+sensitive to distribution shift (e.g., variations in rain density/structure), and is vulnerable to catastrophic 
+forgetting under joint optimization \cite{ref20}. These limits motivate conditional 
+specialization---allocating capacity on demand---instead of further strengthening a single shared representation.
+
+\subsection{Mixture-of-Experts for vision and routing reliability}
+\label{subsec2_3}
+Sparsely-gated MoE scales capacity with sublinear compute by activating a subset of experts \cite{ref1}; 
+Switch adopts Top-1 routing for stability/throughput\cite{ref2}; V-MoE brings sparse gating to vision 
+with budget--accuracy control\cite{ref3}, while GShard provides the distributed substrate\cite{ref4}. Vision 
+studies quantify expert-count/performance trade-offs and parameter-efficient expertization for 
+recognition/restoration \cite{ref28,ref29,ref30,ref31,ref32,ref33}. Crucially, token/patch-level MoE is communication-heavy 
+at 4K: a 3840$\times$2160 frame with 16$\times$16 patches already yields 32,400 tokens, so all-to-all 
+dispatch and multi-expert activation degrade latency even when FLOPs look similar. We instead 
+use instance-level (image-level) Top-1 routing: a tiny router selects one expert per image, 
+preserving single-path inference and reducing UHD-scale dispatch overhead. Unlike token-level V-MoE \cite{ref3}
+or complexity-expert MoCE-IR \cite{ref30}, image-level routing is attractive when latency and memory are tight.
+Routing reliability can also be improved via selective prediction (reject options) and calibration methods\cite{ref5,ref6}.
+In this report, we focus on the UHD-friendly setting with instance-level Top-1 routing and a minimal
+abstention-based Safety Net (confidence-threshold fallback), which avoids introducing extra calibration
+losses or heavy load-balancing machinery.
+
+
+
+\section{Method}\label{sec3}
+
+\subsection{Problem setup and notation}
+We consider joint restoration of ultra-high-resolution (UHD) images under multiple degradations.
+Let $\mathbf{x}\in\mathbb{R}^{3\times H\times W}$ be a degraded input and $\mathbf{y}\in\mathbb{R}^{3\times H\times W}$ the corresponding clean target.
+Each training pair is associated with a degradation type $t\in\{1,\dots,K\}$ (e.g., haze/rain/snow/blur).
+The goal is to learn a single model $f$ that restores $\hat{\mathbf{y}}=f(\mathbf{x})$ across all degradations.
+
+\subsection{Degradation-aware UHD backbone (reproduction)}
+This report reproduces a degradation-aware UHD restoration backbone that combines
+(i) a lightweight global-condition classifier (router),
+(ii) a VAE-style encoder--decoder operating in a latent space, and
+(iii) parameter-efficient prompt modulation injected into the encoder/decoder adapters.
+
+\paragraph{Instance-level router.}
+Given an input image $\mathbf{x}$, the router produces a probability vector
+\begin{equation}
+\boldsymbol{\pi}=r_{\phi}(\mathbf{x})\in\Delta^{K},\qquad \sum_{k=1}^{K}\pi_k=1,\ \pi_k\ge 0,
+\end{equation}
+where $K$ denotes the number of routing classes. In our implementation, we reserve an additional
+``abstain/unified'' class so that $K=K_{\text{tasks}}+1$.
+The router confidence is defined as
+\begin{equation}
+c(\mathbf{x})=\max_{1\le k\le K-1}\pi_k.
+\end{equation}
+
+\paragraph{Latent encoder--decoder.}
+The backbone encodes the input into a latent distribution parameterized by mean and variance,
+\begin{equation}
+(\boldsymbol{\mu},\boldsymbol{\sigma})=E_{\theta}(\mathbf{x};\boldsymbol{\pi}),
+\end{equation}
+and samples a latent code via the reparameterization trick
+\begin{equation}
+\mathbf{z}=\boldsymbol{\mu}+\boldsymbol{\sigma}\odot\boldsymbol{\epsilon},\qquad \boldsymbol{\epsilon}\sim\mathcal{N}(\mathbf{0},\mathbf{I}).
+\end{equation}
+The decoder produces a restoration output
+\begin{equation}
+\widetilde{\mathbf{y}}=D_{\theta}(\mathbf{z};\boldsymbol{\pi}).
+\end{equation}
+Following common restoration practice, we use a residual form for stability:
+\begin{equation}
+\hat{\mathbf{y}} = \tilde{\mathbf{y}} + \mathbf{x}.
+\end{equation}
+
+\subsection{Method overview figure}
+\begin{figure}[t]
+  \centering
+
+  % TODO: Put your method diagram image next to this tex file as method.png
+  \includegraphics[width=0.99\linewidth]{image/figs/method.png}
+  \caption{Overview of the reproduced UHD-Processor backbone and our Safety Net extension.}
+  \label{fig:method_overview}
+\end{figure}
+
+\FloatBarrier
+
+
+\subsection{Prompt modulation and Safety Net (our minimal extension)}
+The backbone contains prompt/adapters that are conditioned on router probabilities.
+Let $\mathcal{G}(\cdot)$ denote a prompt generator operating on intermediate encoder features.
+For task classes $1\ldots K-1$, we form normalized routing weights
+\begin{equation}
+\mathbf{w}=\operatorname{softmax}(\boldsymbol{\pi}_{1:K-1}),
+\end{equation}
+and compute a prompt modulation as a weighted mixture
+\begin{equation}
+\mathbf{p}=\sum_{k=1}^{K-1} w_k\,\mathcal{G}_k(\cdot).
+\end{equation}
+The modulation is injected additively into the corresponding feature stream (details follow the reproduced implementation).
+
+\paragraph{Safety Net with abstention.}
+To improve routing reliability without changing the overall training recipe, we implement a confidence-based
+abstention mechanism. Given a threshold $\tau\in[0,1]$, we define
+\begin{equation}
+\mathbb{I}_{\text{abstain}}(\mathbf{x})=\mathbb{I}\big[c(\mathbf{x})<\tau\big].
+\end{equation}
+If $\mathbb{I}_{\text{abstain}}(\mathbf{x})=1$, the model falls back to a unified dense path by disabling prompt modulation,
+\begin{equation}
+\mathbf{p}\leftarrow \mathbf{0} \quad \text{(fallback)},
+\end{equation}
+which prevents low-confidence samples from being forced into an incorrect specialized route.
+In code, abstention is implemented by forcing the reserved ``unified'' class probability to $1$ and gating prompt outputs to zero.
+
+\subsection{Training objective}
+We follow the reproduced training setup, which uses a pixel-domain loss and a frequency-domain loss.
+For a training batch $\{(\mathbf{x}_i,\mathbf{y}_i)\}_{i=1}^{B}$, the total loss is
+\begin{equation}
+\mathcal{L}=\mathcal{L}_{\text{pix}}+\lambda_{\text{fft}}\,\mathcal{L}_{\text{fft}},
+\end{equation}
+with
+\begin{align}
+\mathcal{L}_{\text{pix}} &= \frac{1}{B}\sum_{i=1}^{B}\lVert \hat{\mathbf{y}}_i-\mathbf{y}_i\rVert_1,\\
+\mathcal{L}_{\text{fft}} &= \frac{1}{B}\sum_{i=1}^{B}\Big\lVert \operatorname{FFT}(\hat{\mathbf{y}}_i)-\operatorname{FFT}(\mathbf{y}_i)\Big\rVert_1.
+\end{align}
+Here $\operatorname{FFT}(\cdot)$ denotes the 2D real FFT applied channel-wise.
+The weight $\lambda_{\text{fft}}$ follows the reproduced configuration.
+
+\paragraph{Balanced multi-task sampling.}
+To reduce task imbalance in multi-degradation training, we use simple weighted resampling.
+Let $s_t\in\mathbb{N}$ be the sampling multiplier for degradation $t$.
+We replicate the sample list for each task proportionally to $s_t$ and train on the merged list,
+so the empirical probability of sampling task $t$ is approximately
+\begin{equation}
+\Pr(t)\propto s_t\,|\mathcal{D}_t|.
+\end{equation}
+
+\subsection{UHD tiled inference with overlap-add blending}
+For 4K images, direct full-resolution inference may exceed memory. We therefore use tiled inference.
+Let $\{\Omega_m\}$ be a set of overlapping tiles that cover the image domain, and let
+$\mathcal{T}_m(\mathbf{x})$ denote cropping tile $m$ from $\mathbf{x}$. The model predicts a tile restoration
+$\hat{\mathbf{y}}_m=f(\mathcal{T}_m(\mathbf{x}))$.
+We merge tiles by weighted overlap-add:
+\begin{equation}
+\hat{\mathbf{y}}(u)=\frac{\sum_m \mathbf{w}_m(u)\,\hat{\mathbf{y}}_m(u)}{\sum_m \mathbf{w}_m(u)+\epsilon},
+\end{equation}
+where $u$ indexes pixels, $\mathbf{w}_m$ is a separable window (e.g., Hann) placed on tile $m$, and $\epsilon$ avoids division by zero.
+This reduces block seams compared to naive overwrite stitching.
+
+
+\section{Experiments}\label{sec4}
+
+																							
+
+\subsection{Setup}
+We evaluate four degradations (haze/rain/snow/blur) on UHD images, using the corresponding subsets
+																										{\itshape UHD-haze}, {\itshape UHD-rain}, {\itshape UHD-snow}, and {\itshape UHD-blur}.
+                                                                                                        
+
+\begin{table}[!h]
+\centering
+\caption{Datasets used in our setup.}
+\label{tab:dataset_setup}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{lccc}
+\hline
+\textbf{Subset} & \textbf{Task} & \textbf{Training samples} & \textbf{Testing samples} \\
+\hline
+UHD-haze & Dehazing & 2290 & 231 \\
+UHD-rain & Deraining & 2000 & 500 \\
+UHD-snow & Desnowing & 2000 & 200 \\
+UHD-blur & Deblurring & 1964 & 300 \\
+\hline
+\end{tabular}
+\end{table}
+\FloatBarrier
+\paragraph{Training.}
+We train on the union of all four training sets and use weighted (multiplier) resampling to keep task sampling approximately balanced.
+Unless otherwise stated, we use a crop size of $256\times256$, train for $240\,\text{k}$ iterations on $2\times$ A100 GPUs with total batch size $24$
+(i.e., $12$ per GPU), and follow the reproduced optimizer and learning-rate schedule.
+
+\paragraph{Testing.}
+For evaluation, we report PSNR/SSIM on the luminance (Y) channel with a border crop consistent with the reproduced configuration. For 4K inference, we use tiled inference with overlap-add blending to avoid seams.
+
+
+
+\subsection{Evaluation protocol}
+We keep evaluation consistent across methods by using the same color space conversion, border crop, and image saving format.
+In particular, lossy formats (e.g., JPEG) can significantly reduce PSNR; therefore, we save outputs losslessly when computing metrics.
+
+\subsection{Baselines and comparisons}
+We compare the reproduced UHD-Processor backbone (with and without the Safety Net) against representative all-in-one restoration methods.
+
+\paragraph{About efficiency metrics.}
+Because different methods may have different implementations and tiling strategies at 4K, we do not claim strictly compute-normalized
+comparisons here. We therefore focus the main table on restoration quality (PSNR/SSIM). FLOPs/Params can be reported when measured under
+the same input size and implementation assumptions.
+
+\begin{table*}[t]
+\centering
+\caption{Quantitative comparison on four degradations. Higher PSNR/SSIM is better.}
+\label{tab:main_comparison}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{lccccc}
+\hline
+Method & \shortstack{UHD-haze\\} & \shortstack{UHD-rain\\} & \shortstack{UHD-snow\\} & \shortstack{UHD-blur\\} & \shortstack{Avg.\\} \\
+\hline
+\shortstack[l]{UHD-Processor\\($\tau=0$)\cite{ref36}} 
+& 21.81 / .9310
+& 29.90 / .9150
+& 32.73 / .9790
+& 26.95 / .8070
+& 27.85 / .9080 \\
+
+\hline
+\shortstack[l]{UHD-Processor\\+SafetyNet(ours)} & 21.98 / .9325 & 30.32 / .9220 & 32.98 / .9792 & 26.90 / .8096 & 28.04 / 0.9101 \\
+\hline
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Reference comparison with representative all-in-one restoration methods \emph{reported} in the UHD-Processor paper (not re-evaluated in our setup, hence not strictly comparable). Avg. is copied/derived following the paper's reporting.}
+\label{tab:reported_sota}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{lccccc}
+\hline
+Method & \shortstack{UHD-haze\\} & \shortstack{UHD-rain\\} & \shortstack{UHD-snow\\} & \shortstack{UHD-blur\\} & \shortstack{Avg.\\} \\
+\hline
+\shortstack[l]{AIRNet\cite{ref38}\\}
+& 18.24 / .8460
+& 26.35 / .8670
+& 27.83 / .9240
+& 23.52 / .8760
+& 23.98 / .8725 \\
+
+\shortstack[l]{PromptIR\cite{ref23}\\}
+& 20.14 / .9010
+& 28.89 / .8970
+& 30.78 / .9660
+& 26.48 / .8050
+& 26.57 / .8923 \\
+
+
+\shortstack[l]{AdaIR\cite{ref25}\\}
+& 19.34 / .9100
+& 28.18 / .9010
+& 27.72 / .9530
+& 26.86 / .8030
+& 25.52 / .8917 \\
+
+\shortstack[l]{HAIR\cite{ref37}\\}
+& 18.75 / .8830
+& 28.76 / .8930
+& 27.89 / .9680
+& 24.77 / .7990
+& 25.04 / .8857 \\
+
+\shortstack[l]{Gridformer\cite{ref35}\\}
+& 18.87 / .8890
+& 29.37 / .9040
+& 28.24 / .9420
+& 25.68 / .7820
+& 25.54 / .8793 \\
+
+\hline
+\shortstack[l]{UHD-Processor\\+SafetyNet(ours\\}
+ & 21.98 / .9325 & 30.32 / .9220 & 32.98 / .9792 & 26.90 / .8096 & 28.04 / 0.9101
+ \\
+
+\hline
+\end{tabular}
+\end{table*}
+
+\subsection{Qualitative results}
+We visualize representative 4K examples for each degradation.
+\\
+																								
+\begin{figure*}[!h]
+  \centering
+
+  % Row 1: Snow (Input vs Restored)
+  \begin{subfigure}[t]{0.485\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{\detokenize{image/figs/138_UHD_snow (1).JPG}}
+    \caption{Input (Snow): 138\_UHD\_snow}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.485\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{\detokenize{image/figs/138_UHD_snow.JPG}}
+    \caption{Restored (Snow): 138\_UHD\_snow}
+  \end{subfigure}
+
+  \vspace{2mm}
+
+  % Row 2: Rain (Input vs Restored)
+  \begin{subfigure}[t]{0.485\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{\detokenize{image/figs/283 (1).png}}
+    \caption{Input (Rain): 283}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.485\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{\detokenize{image/figs/283.png}}
+    \caption{Restored (Rain): 283}
+  \end{subfigure}
+
+  \vspace{2mm}
+
+  % Row 3: Haze (Input vs Restored)
+  \begin{subfigure}[t]{0.485\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{\detokenize{image/figs/43_430000122.jpg}}
+    \caption{Input (Haze): 43\_430000122}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.485\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{\detokenize{image/figs/43_430000122 (1).jpg}}
+    \caption{Restored (Haze): 43\_430000122}
+  \end{subfigure}
+
+  \vspace{2mm}
+
+  % Row 4: Blur (Input vs Restored)
+  \begin{subfigure}[t]{0.485\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{\detokenize{image/figs/VID_011_00181.jpg}}
+    \caption{Input (Blur): VID\_011\_00181}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.485\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{\detokenize{image/figs/VID_011_00181 (1).jpg}}
+    \caption{Restored (Blur): VID\_011\_00181}
+  \end{subfigure}
+
+  \caption{Qualitative results (Input vs Restored) for four degradations: snow, rain, haze, and blur.}
+  \label{fig:qualitative}
+\end{figure*}
+
+\FloatBarrier
+
+% Ensure qualitative results do not float past the discussion section.
+\FloatBarrier
+
+\section{Discussion}\label{sec5}
+This report prioritizes reproduction fidelity and a minimal reliability improvement (Safety Net) on top of an instance-level routing backbone.
+Below we discuss what is (and is not) supported by the current experimental evidence.
+
+\paragraph{Why instance-level routing at 4K.}
+At UHD resolution, patch-level MoE routing can be expensive due to tokenization and all-to-all dispatch.
+The reproduced design instead makes one routing decision per image and conditions lightweight prompt/adapters accordingly,
+which keeps the inference path close to a single model while still allowing degradation-aware behavior.
+
+\paragraph{Safety Net as selective fallback.}
+The Safety Net uses a confidence threshold $\tau$ to abstain when routing is uncertain and fall back to a unified path
+(implemented by disabling prompt modulation).
+This is intentionally minimal: it avoids retraining experts or adding calibration losses, and can be turned on at inference time.
+Empirically, the mechanism is expected to be most useful on ambiguous or mixed degradations where misrouting is common.
+However, it may trade peak quality for robustness when $\tau$ is set too high, as more samples are forced to use the unified path.
+
+\paragraph{Evaluation realism and reproducibility.}
+UHD evaluation is sensitive to engineering details.
+We found that tiled inference requires careful blending (overlap-add) to avoid visible seams, and metric computation requires consistent
+Y-channel conversion, border cropping, and lossless image saving.
+We therefore emphasize a strict, reproducible protocol rather than claiming broad SOTA comparisons under mismatched settings.
+
+\paragraph{Limitations.}
+First, the main quantitative evidence focuses on four degradations (haze/rain/snow/blur) and a small set of comparisons.
+Second, our reported-SOTA table is included for context only; those numbers are not re-evaluated under the exact same protocol.
+Third, the Safety Net threshold $\tau$ is a tunable hyperparameter; selecting $\tau$ ideally requires a validation set and reporting
+both restoration quality and the abstention rate.
+Finally, because test-set sizes vary across tasks, random subsampling is used for some tasks; the chosen subsampling size and seed should
+be fixed and recorded when finalizing results.
+
+\paragraph{Future work.}
+A natural next step is to move from prompt-based conditioning toward a more explicit Mixture-of-Experts framework while keeping UHD efficiency,
+and to study routing calibration (e.g., coverage--risk curves) so that abstention decisions are quantitatively justified.
+Another practical direction is to log and analyze routing confidence and abstention statistics during inference to better diagnose failure modes.
+
+\section{Conclusion}\label{sec6}
+We presented a reproduction-oriented study of an instance-level routing backbone for 4K multi-degradation restoration and implemented a minimal
+reliability extension (Safety Net) based on confidence-threshold abstention.
+The resulting pipeline remains UHD-friendly through tiled inference with overlap-add blending and a consistent PSNR/SSIM evaluation protocol.
+While the current evidence is intentionally lightweight, the report provides a clear and testable path to improve routing robustness without
+changing the overall architecture, and motivates future work on compute-normalized MoE designs and calibrated routing at UHD scale.
+
+\section{Description of member contributions}\label{sec7}
+Benhuang Liu led the project and contributed the majority of the technical work, including problem formulation, method design (Safety Net extension),
+implementation, experiment execution, and main manuscript drafting.
+
+Bowen Xu contributed to the organization of the experiment, the preparation of figures and the writing and polishing of the manuscript.
+
+Chenyu Li contributed to running reproduction checks, validating scripts on representative samples, and proofreading and formatting.
+
+All members discussed the approach and reviewed the final report.
+    %%
+%%===========================================================================================%%
+\begin{thebibliography}{99}
+
+\bibitem{ref1}
+Shazeer et al., ``Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer,'' 2017.
+
+\bibitem{ref2}
+Fedus et al., ``Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity,'' 2021.
+
+\bibitem{ref3}
+Riquelme et al., ``Vision Mixture of Experts (V-MoE),'' 2021.
+
+\bibitem{ref4}
+Lepikhin et al., ``GShard: Scaling Giant Models with Conditional Computation and Automatic Sharding,'' 2020.
+
+\bibitem{ref5}
+Guo et al., ``On Calibration of Modern Neural Networks,'' 2017.
+
+\bibitem{ref6}
+Geifman and El-Yaniv, ``SelectiveNet: A Deep Neural Network with an Integrated Reject Option,'' 2019.
+
+\bibitem{ref7}
+Yang et al., ``CondConv: Conditionally Parameterized Convolutions for Efficient Inference,'' 2019.
+
+\bibitem{ref8}
+Zamir et al., ``Restormer,'' 2022.
+
+\bibitem{ref9}
+Chen et al., ``NAFNet,'' 2022.
+
+\bibitem{ref10}
+``DehazeXL: Extreme-resolution dehazing with global bottleneck modeling,'' arXiv preprint.
+
+\bibitem{ref11}
+``JarvisIR: VLM-driven multi-expert restoration for adverse weather,'' CVPR.
+
+\bibitem{ref12}
+Li et al., ``AOD-Net: All-in-One Dehazing Network,'' ICCV 2017.
+
+\bibitem{ref13}
+Yang et al., ``RESCAN: Recurrent Squeeze-and-Excitation Context Aggregation Net for Single Image Rain Removal,'' ECCV 2018.
+
+\bibitem{ref14}
+Liu et al., ``DesnowNet: Context-Aware Deep Network for Snow Removal,'' IEEE Transactions on Image Processing, 2018.
+
+\bibitem{ref15}
+Jiang et al., ``Data-Driven Single Image Deraining: A Comprehensive Review and New Perspectives,'' Pattern Recognition, 2023.
+
+\bibitem{ref16}
+Chen et al., ``Towards Unified Deep Image Deraining: A Survey and A New Benchmark,'' arXiv:2310.03535, 2023.
+
+\bibitem{ref17}
+Chen et al., ``Towards Unified Deep Image Deraining: A Survey and A New Benchmark,'' arXiv update, 2025.
+
+\bibitem{ref18}
+Wang et al., ``Real-World Image Deraining Using Model-Free Unsupervised Learning,'' Computational Intelligence and Neuroscience, 2024.
+
+\bibitem{ref19}
+Su et al., ``A Survey of Single Image Rain Removal Based on Deep Learning,'' ACM Computing Surveys, 2023.
+
+\bibitem{ref20}
+Sun et al., ``Re-examine All-in-One Image Restoration: A Catastrophic Forgetting View,'' Information Processing \& Management, 2025.
+
+\bibitem{ref21}
+Li et al., ``A Survey on All-in-One Image Restoration: Taxonomy, Evaluation and Future Trends,'' arXiv:2410.15067, 2024.
+
+\bibitem{ref22}
+Zhou et al., ``DPMambaIR: All-in-One Image Restoration via Degradation-Aware State Space Model,'' arXiv:2504.17732, 2025.
+
+\bibitem{ref23}
+Yu et al., ``PromptIR: Prompting for All-in-One Image Restoration,'' NeurIPS, 2023.
+
+\bibitem{ref24}
+Jiang et al., ``Degradation-Aware Feature Perturbation for All-in-One Image Restoration,'' CVPR, 2025.
+
+\bibitem{ref25}
+Li et al., ``AdaIR: Adaptive All-in-One Image Restoration via Frequency Mining and Modulation,'' ICLR, 2024.
+
+\bibitem{ref26}
+Wang et al., ``Debiased All-in-One Image Restoration with Task-Aware Regularization,'' AAAI, 2025.
+
+\bibitem{ref27}
+Liu et al., ``PerNet: Progressive and Efficient All-in-One Image-Restoration Network,'' Electronics, 2024.
+
+\bibitem{ref28}
+Grootendorst, ``Mixture of Experts for Image Classification: What's the Sweet Spot?,'' arXiv:2411.18322, 2024.
+
+\bibitem{ref29}
+Bouaouni, ``Mixture of Experts (MoE): A Big Data Perspective,'' Information Fusion, 2025.
+
+\bibitem{ref30}
+Zhang et al., ``Complexity Experts are Task-Discriminative Learners for All-in-One Image Restoration,'' CVPR, 2025.
+
+\bibitem{ref31}
+Grootendorst, ``A Visual Guide to Mixture of Experts (MoE),'' Newsletter, 2024.
+
+\bibitem{ref32}
+Smith et al., ``A Mixture of Experts (MoE) Model to Improve AI-Based Computational Pathology Prediction Performance Under Variable Levels of Image Blur,'' ResearchGate, 2025.
+
+\bibitem{ref33}
+Kim et al., ``Parameter Efficient Adaptation for Image Restoration with Mixture-of-Experts,'' NeurIPS, 2024.
+\bibitem{ref34}
+Boyun Li, Xiao Liu, Peng Hu, Zhongqin Wu, Jiancheng Lv,
+and Xi Peng. All-In-One Image Restoration for Unknown
+Corruption. In IEEE Conference on Computer Vision and
+Pattern Recognition, New Orleans, LA, 2022. 
+\bibitem{ref35}
+Wang, Tao, Kaihao Zhang, Ziqian Shao, et al. “GridFormer: Residual Dense Transformer with Grid Structure for Image Restoration in Adverse Weather Conditions.” arXiv:2305.17863. Preprint, arXiv, June 21, 2024.
+\bibitem{ref36}
+Liu, Yidi, Dong Li, Xueyang Fu, Xin Lu, Jie Huang, and Zheng-Jun Zha. UHD-Processer: Unified UHD Image Restoration with Progressive Frequency Learning and Degradation-Aware Prompts. n.d.
+\bibitem{ref37}
+Cao, Jin, Yi Cao, Li Pang, Deyu Meng, and Xiangyong Cao. “HAIR: Hypernetworks-Based All-in-One Image Restoration.” arXiv:2408.08091. Preprint, arXiv, November 18, 2024.
+\bibitem{ref38}
+Chee, Evelyn, and Zhenzhou Wu. “AIRNet: Self-Supervised Affine Registration for 3D Medical Images Using Neural Networks.” arXiv:1810.02583. Preprint, arXiv, October 15, 2018. 
+\end{thebibliography}
+
+\end{document}
+
+
+

@@ -146,7 +146,7 @@ def create_train_val_dataloader(opt, logger):
 def load_resume_state(opt):
     resume_state_path = None
     if opt['auto_resume']:
-        state_path = osp.join('/model/liuyidi/VAE/UHD-allinone/experiments', opt['name'], 'training_states')
+        state_path = osp.join('/root/lbh/UHD-processer/experiments', opt['name'], 'training_states')
         if osp.isdir(state_path):
             states = list(scandir(state_path, suffix='state', recursive=False, full_path=False))
             if len(states) != 0:
@@ -245,7 +245,6 @@ def train_pipeline(root_path):
     wt_filter, iwt_filter = wavelet.create_wavelet_filter('db1', 3, 3, torch.float)
     wt_filter = nn.Parameter(wt_filter, requires_grad=False)
     iwt_filter = nn.Parameter(iwt_filter, requires_grad=False)
-    
     wt_function = wavelet.wavelet_transform_init(wt_filter)
     iwt_function = wavelet.inverse_wavelet_transform_init(iwt_filter)
     
@@ -345,7 +344,7 @@ def train_pipeline(root_path):
                 if len(val_loaders) > 1:
                     logger.warning('Multiple validation datasets are *only* supported by SRModel.')
                 for val_loader in val_loaders:
-                    model.validation(val_loader, current_iter, tb_logger, opt['val']['save_img'],False,dwt_levels,bs_j,wt_function)
+                    model.validation(val_loader, current_iter, tb_logger, opt['val']['save_img'],False,0,0,wt_function)
 
             data_timer.start()
             iter_timer.start()
@@ -360,7 +359,7 @@ def train_pipeline(root_path):
     model.save(epoch=-1, current_iter=-1)  # -1 stands for the latest
     if opt.get('val') is not None:
         for val_loader in val_loaders:
-            model.validation(val_loader, current_iter, tb_logger, opt['val']['save_img'],False,dwt_levels,bs_j,wt_function)
+            model.validation(val_loader, current_iter, tb_logger, opt['val']['save_img'],False,0,0,wt_function)
     if tb_logger:
         tb_logger.close()
 

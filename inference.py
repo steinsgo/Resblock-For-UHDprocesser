@@ -223,6 +223,9 @@ def main():
     parser.add_argument('--add_gaussian', type=int,default=0, help='Add Gaussian noise')
     
     parser.add_argument('--test_tile', action='store_true', help='Test with tile')
+    parser.add_argument('--ablation', type=str, default='gated',
+                        choices=['gated', 'residual', 'fixed05', 'none'],
+                        help='Ablation mode: gated(default), residual(x+input), fixed05(0.5*x+0.5*input), none(x only)')
     args = parser.parse_args()
 
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
@@ -256,6 +259,8 @@ def main():
         EnhanceNet.use_gate = has_gate
     if not has_gate:
         print("[INFO] Baseline pth detected: GatedResidual disabled")
+    EnhanceNet.ablation_mode = args.ablation
+    print(f"[INFO] Ablation mode: {args.ablation}")
     EnhanceNet.eval()
     print_network(EnhanceNet)
     os.makedirs(args.output, exist_ok=True)
@@ -277,7 +282,7 @@ def main():
         # file_name = path.split('/')[-1]
 
         # gt_img = cv2.imread(os.path.join(gt_path, file_name), cv2.IMREAD_UNCHANGED)
-        print('image name', path)
+        # print('image name', path)
         # print(gt_img)
         if args.add_gaussian:
             print('add_gaussian')
@@ -290,7 +295,7 @@ def main():
 
         img_tensor = img_tensor.unsqueeze(0)
         b, c, h, w = img_tensor.size()
-        print('b, c, h, w = img_tensor.size()', img_tensor.size())
+        # print('b, c, h, w = img_tensor.size()', img_tensor.size())
         img_tensor = check_image_size(img_tensor)
         # self.gt_rec, feature_degradation, restoration
         # with torch.no_grad():
@@ -303,7 +308,7 @@ def main():
                 output = test_tile(EnhanceNet, img_tensor,1280)
                 # output = test_tile(EnhanceNet, img_tensor,128)
                 t1 = time.time()
-                print('time:', t1-t0)
+                # print('time:', t1-t0)
         else:
             with torch.no_grad():
                 import time
@@ -313,7 +318,7 @@ def main():
                 if len(output) >1:
                     output = output[0]
                 t1 = time.time()
-                print('time:', t1-t0)
+                # print('time:', t1-t0)
         output = output
         # output = sr_model.test(img_tensor, rain = img_tensor-output)
         # else:
@@ -335,7 +340,7 @@ def main():
         # psnr_all += psnr
         # lpips_all += lpips_value
         num_img += 1
-        print('num_img', num_img)
+        # print('num_img', num_img)
         # print('ssim', ssim)
         # print('psnr', psnr)
         # print('lpips_value', lpips_value)

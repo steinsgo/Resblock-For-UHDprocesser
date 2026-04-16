@@ -2,7 +2,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 import sys 
-sys.path.append("/mnt/shared-storage-user/liuyidi/Code/UHD-processer")
+sys.path.append("/fs-computility/ai4sData/liuyidi/code/UHD-processer")
 # from basicsr.archs.VAE_arch import AutoencoderKL
 import time
 import yaml
@@ -11,18 +11,48 @@ from basicsr.utils.vae_util import instantiate_from_config
 from basicsr.utils.registry import ARCH_REGISTRY
 import math
 from basicsr.utils.distributions.distributions import DiagonalGaussianDistribution
-from basicsr.archs.encoder import nonlinearity, Normalize, ResnetBlock, make_attn, Downsample, Upsample
+# Reuse the encoder/decoder utility blocks that exist in this repo.
+# These provide Downsample/Upsample/Normalize/make_attn/ResnetBlock used by Encoder/Decoder below.
+from basicsr.archs.encoder_3 import nonlinearity, Normalize, ResnetBlock, make_attn, Downsample, Upsample
+# from basicsr.archs.encoder import nonlinearity, Normalize, ResnetBlock, make_attn, Downsample, Upsample
 from basicsr.archs.wtconv import WTConv2d
 from einops import rearrange
-from basicsr.archs.Fourier_Upsampling import freup_Areadinterpolation,freup_AreadinterpolationV2,freup_Cornerdinterpolation,freup_Periodicpadding
+# from basicsr.archs.Fourier_Upsampling import freup_Areadinterpolation,freup_AreadinterpolationV2,freup_Cornerdinterpolation,freup_Periodicpadding
+from basicsr.archs.Fourier_Upsampling import (
+    freup_Areadinterpolation,
+    freup_AreadinterpolationV2,
+    freup_Cornerdinterpolation,
+    freup_Periodicpadding,
+)
+from basicsr.archs.fourmer import ProcessBlock
+from basicsr.archs.MAB import MAB
 from basicsr.archs.wtconv.util import wavelet
 from basicsr.archs.merge.gate import GatedFeatureEnhancement
 from basicsr.archs.Resblock.Res_four import Res_four,Res_four2,Res_four3,Res_four4,Res_four5,Res_four6,Res_four7,Res_four8,Res_four9,Res_four10,Res_four11,Res_four12
+
+def make_attn(in_channels, attn_type="vanilla", **kwargs):
+    """Compatibility wrapper.
+
+    This repo has multiple make_attn variants; dwt_aio28 uses a signature that
+    may pass `num_heads`. The encoder_3.make_attn does not accept that kwarg.
+    """
+    if attn_type == "restormer":
+        # Use requested num_heads if provided, otherwise keep a sane default.
+        num_heads = int(kwargs.get("num_heads", 4))
+        from basicsr.archs.restormer import TransformerBlock
+
+        return TransformerBlock(in_channels, num_heads=num_heads)
+
+    # For other attention types, fall back to the existing implementation.
+    return _make_attn(in_channels, attn_type=attn_type)
+
 
 import numbers
 import numpy as np  
 
 import torch.fft as fft
+
+
 
 # Layer Norm
 class fresadd(nn.Module):
@@ -614,7 +644,7 @@ class PromptGenBlock_fre(nn.Module):
 
         return combined_prompt
 
-
+@ARCH_REGISTRY.register()
 class Classifier(nn.Module):
     def __init__(self,class_num):
         super(Classifier, self).__init__()
@@ -642,6 +672,7 @@ class Classifier(nn.Module):
     
     
 # @ARCH_REGISTRY.register()
+@ARCH_REGISTRY.register()
 class dwt_aio28(nn.Module):
     def __init__(self, dim, n_blocks=8, ffn_scale=2.0,dwt_levels=3,only_deg=1, upscaling_factor=4,vae_weight=None,cls_weight=None,deg_num= 7,prompt_scale=2,rank=[4,2,1],rank_scale= None,config=None,sample= True,dwt_dim = 16,num_heads=3,param_key = 'params',out_dim= 64):
         super().__init__()
@@ -725,6 +756,9 @@ class dwt_aio28(nn.Module):
                                        nn.Conv2d(16, 3, 1, 1, 0),
                                        WTConv2d(3, 3, kernel_size=5, stride=1, bias=True, wt_levels=3, wt_type='db1')
                                        )
+        # Gated Residual: learns per-pixel α to blend network output and input
+        self.gate_res = GatedResidual(in_channels=3, mid_channels=32)
+        self.use_gate = True  # will be set to False if loading baseline without gate weights
         
 
         
@@ -818,10 +852,21 @@ class dwt_aio28(nn.Module):
         x = next_x_ll+ x
         
         input = input + self.rec_block(input)
-        
-        x = self.vae.decode(x,add,high_list,prompt_weight) + input
 
-        
+        net_out = self.vae.decode(x, add, high_list, prompt_weight)
+        # Gated Residual: α blends net_out and the enhanced input
+        # α≈1 → trust the network; α≈0 → preserve input
+        # ablation_mode: 'gated'(default), 'residual', 'fixed05', 'none'
+        ablation = getattr(self, 'ablation_mode', 'gated')
+        if ablation == 'gated' and self.use_gate:
+            x, self.gate_mask = self.gate_res(net_out, input)
+        elif ablation == 'residual':
+            x = net_out + input
+        elif ablation == 'fixed05':
+            x = 0.5 * net_out + 0.5 * input
+        else:  # 'none' or baseline
+            x = net_out
+
 
         return x
         # return x, posterior
@@ -870,8 +915,18 @@ class dwt_aio28(nn.Module):
                 tile_idx = y * tiles_x + x + 1
                 input_tile = input[:, :, input_start_y_pad:input_end_y_pad, input_start_x_pad:input_end_x_pad]
 
+                # Pad tile to multiple of 64 so DWT levels stay consistent
+                th, tw = input_tile.shape[2], input_tile.shape[3]
+                pad_h_tile = (64 - th % 64) % 64
+                pad_w_tile = (64 - tw % 64) % 64
+                if pad_h_tile > 0 or pad_w_tile > 0:
+                    input_tile = torch.nn.functional.pad(input_tile, (0, pad_w_tile, 0, pad_h_tile), mode='reflect')
+
                 # upscale tile
                 output_tile = self(input_tile)
+
+                # crop back to original tile size
+                output_tile = output_tile[:, :, :th, :tw]
 
                 # output tile area on total image
                 output_start_x = input_start_x 
@@ -1192,9 +1247,39 @@ class _ScaleModule(nn.Module):
         self.dims = dims
         self.weight = nn.Parameter(torch.ones(*dims) * init_scale)
         self.bias = None
-    
+
     def forward(self, x):
         return torch.mul(self.weight, x)
+
+
+class GatedResidual(nn.Module):
+    """Gated Residual module.
+
+    Learns a spatial confidence mask α ∈ (0, 1) per pixel.
+    Final output: α * net_out + (1 - α) * input
+    When the network is uncertain (α → 0), the original input is preserved.
+    """
+
+    def __init__(self, in_channels=3, mid_channels=32):
+        super().__init__()
+        # Takes [net_out; input] as input → outputs a per-pixel gate α
+        self.gate = nn.Sequential(
+            nn.Conv2d(in_channels * 2, mid_channels, kernel_size=3, padding=1, bias=True),
+            nn.GELU(),
+            nn.Conv2d(mid_channels, mid_channels, kernel_size=3, padding=1, bias=True),
+            nn.GELU(),
+            nn.Conv2d(mid_channels, in_channels, kernel_size=1, bias=True),
+            nn.Sigmoid(),
+        )
+        # Initialise last conv bias to -2 so the gate starts near 0.12,
+        # meaning the model initially leans towards preserving the input.
+        nn.init.zeros_(self.gate[-2].weight)
+        nn.init.constant_(self.gate[-2].bias, -2.0)
+
+    def forward(self, net_out, input_img):
+        alpha = self.gate(torch.cat([net_out, input_img], dim=1))
+        out = alpha * net_out + (1.0 - alpha) * input_img
+        return out, alpha
 
 class FFT_filter(nn.Module):
     def __init__(self, C1, C2):
@@ -1616,7 +1701,7 @@ class Encoder(nn.Module):
 if __name__== '__main__': 
     # x = torch.randn(2, 3, 512, 512).to('cuda')
     import yaml
-    config = yaml.load(open('weight/six_deg/train_6d.yml', 'r'), Loader=yaml.FullLoader)['network_g']
+    config = yaml.load(open('/fs-computility/ai4sData/liuyidi/code/LatentGen/options/all-in-one/6dre/dwt_aio28_6d.yml', 'r'), Loader=yaml.FullLoader)['network_g']
     config.pop('type')
     model = dwt_aio28(**config).to('cuda')
 

@@ -164,7 +164,7 @@ class dwtModel(BaseModel):
             self.gt = data['gt'].to(self.device)
 
     def feed_data2(self, data):
-        self.lq = data['lq']
+        self.lq = data['lq'].to(self.device)
         # self.lq_equalize = data['lq_equalize'].to(self.device)
 
         if 'gt' in data:
@@ -253,6 +253,22 @@ class dwtModel(BaseModel):
             l_g_total += l_fft
             loss_dict['l_freq'] = l_fft
 
+        # Gated Residual regularisation:
+        # Entropy loss encourages α to be decisive (near 0 or 1).
+        gate_reg_weight = train_opt.get('gate_reg_weight', 0.01)
+        if gate_reg_weight > 0:
+            net_g = self.get_bare_model(self.net_g)
+            if hasattr(net_g, 'gate_mask') and net_g.gate_mask is not None:
+                alpha = net_g.gate_mask
+                eps = 1e-6
+                # Binary entropy: -[α log α + (1-α) log(1-α)]
+                # Maximising entropy → ambiguous gate; we MINIMISE it → decisive gate
+                l_gate_entropy = -(alpha * torch.log(alpha + eps) +
+                                   (1.0 - alpha) * torch.log(1.0 - alpha + eps)).mean()
+                l_gate = gate_reg_weight * l_gate_entropy
+                l_g_total += l_gate
+                loss_dict['l_gate_entropy'] = l_gate
+
         l_g_total.mean().backward()
 
         self.optimizer_g.step()
@@ -313,20 +329,20 @@ class dwtModel(BaseModel):
                 gt0 = gt
                 for i in range(dwt_levels-bs_j):
                     with torch.no_grad():
-                        lq, xlh, xhl, xhh =  wt_function(lq.cuda())
+                        lq, xlh, xhl, xhh =  wt_function(lq)
                         wavelet_list.append([lq, xlh, xhl, xhh])
 
-                        gt, xlh, xhl, xhh =  wt_function(gt.cuda())
+                        gt, xlh, xhl, xhh =  wt_function(gt)
                         wavelet_list_gt.append([gt, xlh, xhl, xhh])
 
-                
+
                 self.feed_data2({'lq':wavelet_list[-1][0], 'gt':gt0, 'gt_list':wavelet_list_gt})
             else:
                 lq = val_data['lq']
                 self.feed_data(val_data)
             self.test()
             if dwt_levels-bs_j > 0:
-                wavelet_list_gt[-1][0] = self.output
+                wavelet_list_gt[-1][0] = self.output.cpu()
                 for i in range(len(wavelet_list_gt))[::-1]:
                     xll, xlh, xhl, xhh = wavelet_list_gt[i]
                     xll = iwt_function(xll, xlh, xhl, xhh)

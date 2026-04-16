@@ -1,31 +1,27 @@
 #!/bin/bash
-# 对6个任务跑inference + calculate_mean
-# 用法: bash eval_all.sh <pth路径> <结果输出根目录>
-# 例如: bash eval_all.sh experiments/uhd_processor_6d_gated_residual_v2/models/net_g_180000.pth results/180k
+# 对6个任务只跑 calculate_mean
+# 用法: bash loss.sh <结果输出根目录>
+# 例如: bash loss.sh results/180k
 
 set -e
 
-PTH=$1
-OUT_ROOT=$2
+OUT_ROOT=$1
 
-if [ -z "$PTH" ] || [ -z "$OUT_ROOT" ]; then
-    echo "用法: bash eval_all.sh <pth路径> <结果输出根目录>"
+if [ -z "$OUT_ROOT" ]; then
+    echo "用法: bash loss.sh <结果输出根目录>"
     exit 1
 fi
 
 REPO=/root/lbh/UHD-processer
-CFG=$REPO/weight/six_deg/infer_6d.yml
 DATASET=/root/autodl-tmp/lbh/dataset
-LOG=$OUT_ROOT/eval_results.log
+LOG=$OUT_ROOT/eval_results_crop0.log
 
 cd $REPO
-mkdir -p $OUT_ROOT
 
 # 所有输出同时写到终端和log文件
 exec > >(tee -a $LOG) 2>&1
 
 echo "============================================"
-echo "PTH: $PTH"
 echo "Output: $OUT_ROOT"
 echo "Log: $LOG"
 echo "Time: $(date)"
@@ -40,7 +36,7 @@ echo ">>> [1/6] Low Light (LL)"
 python calculate_mean.py \
     --pred_dir $OUT_ROOT/LL \
     --gt_dir $DATASET/UHD_LL/testing_set/gt \
-    --test_y_channel --crop_border 4 --lpips
+    --test_y_channel --crop_border 0 --lpips
 
 # ── Deblur ──────────────────────────────────────
 echo ""
@@ -51,7 +47,7 @@ echo ">>> [2/6] Deblur"
 python calculate_mean.py \
     --pred_dir $OUT_ROOT/deblur \
     --gt_dir $DATASET/UHD_deblur/test/gt300 \
-    --test_y_channel --crop_border 4 --lpips
+    --test_y_channel --crop_border 0 --lpips
 
 # ── Haze ────────────────────────────────────────
 echo ""
@@ -62,7 +58,7 @@ echo ">>> [3/6] Haze"
 python calculate_mean.py \
     --pred_dir $OUT_ROOT/haze \
     --gt_dir $DATASET/UHD_haze/test/gt \
-    --test_y_channel --crop_border 4 --lpips
+    --test_y_channel --crop_border 0 --lpips
 
 # ── Denoise ─────────────────────────────────────
 echo ""
@@ -73,7 +69,7 @@ echo ">>> [4/6] Denoise (noise sigma=50)"
 python calculate_mean.py \
     --pred_dir $OUT_ROOT/denoise \
     --gt_dir $DATASET/UHD_noise/test \
-    --test_y_channel --crop_border 4 --lpips
+    --test_y_channel --crop_border 0 --lpips
 
 # ── Derain ──────────────────────────────────────
 echo ""
@@ -84,7 +80,7 @@ echo ">>> [5/6] Derain"
 python calculate_mean.py \
     --pred_dir $OUT_ROOT/derain \
     --gt_dir $DATASET/UHD_rain/test/target \
-    --test_y_channel --crop_border 4 --lpips
+    --test_y_channel --crop_border 0 --lpips
 
 # ── Snow ────────────────────────────────────────
 echo ""
@@ -95,7 +91,7 @@ echo ">>> [6/6] Snow"
 python calculate_mean.py \
     --pred_dir $OUT_ROOT/snow \
     --gt_dir $DATASET/UHD_snow/test/gt \
-    --test_y_channel --crop_border 4 --lpips
+    --test_y_channel --crop_border 0 --lpips
 
 echo ""
 echo "============================================"

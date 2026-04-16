@@ -8,7 +8,7 @@ from yaml import load
 import sys
 sys.path.append("/code/UHDformer-main")
 from basicsr.utils import img2tensor, tensor2img, imwrite
-from basicsr.archs.femasr_arch import FeMaSRNet
+#from basicsr.archs.femasr_arch import FeMaSRNet
 from basicsr.utils.download_util import load_file_from_url
 import yaml
 from basicsr.archs import build_network
@@ -85,8 +85,16 @@ def test_tile(model, input, tile_size=512, tile_pad=16):
             tile_idx = y * tiles_x + x + 1
             input_tile = input[:, :, input_start_y_pad:input_end_y_pad, input_start_x_pad:input_end_x_pad]
 
+            # Pad tile to a valid size for the network (avoid odd shapes at borders).
+            tile_h, tile_w = input_tile.shape[2], input_tile.shape[3]
+            input_tile = check_image_size(input_tile, window_size=128)
+
             # upscale tile
-            output_tile = model(input_tile)[0]
+            output_tile = model(input_tile)
+            if isinstance(output_tile, (list, tuple)):
+                output_tile = output_tile[0]
+            # Crop back to original tile size (before padding)
+            output_tile = output_tile[:, :, :tile_h, :tile_w]
 
             # output tile area on total image
             output_start_x = input_start_x 

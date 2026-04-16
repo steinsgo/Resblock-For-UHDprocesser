@@ -164,7 +164,7 @@ class FeMaSRModel(BaseModel):
             self.gt = data['gt'].to(self.device)
 
     def feed_data2(self, data):
-        self.lq = data['lq']
+        self.lq = data['lq'].to(self.device)
         # self.lq_equalize = data['lq_equalize'].to(self.device)
 
         if 'gt' in data:
@@ -273,7 +273,8 @@ class FeMaSRModel(BaseModel):
         # restoration = self.net_g(self.lq)
         _, _, h, w = lq_input.shape
         if h * w > min_size or self.test_tile:
-            self.output = net_g.test_tile(lq_input,tile_size= self.test_tile)
+            tile_size = self.test_tile if self.test_tile else 1024
+            self.output = net_g.test_tile(lq_input, tile_size=tile_size)
         else:
             self.output = net_g(lq_input)
 
@@ -314,25 +315,28 @@ class FeMaSRModel(BaseModel):
                 gt0 = gt
                 for i in range(dwt_levels-bs_j):
                     with torch.no_grad():
-                        lq, xlh, xhl, xhh =  wt_function(lq.cuda())
-                        wavelet_list.append([lq, xlh, xhl, xhh])
+                        lq_wt = wt_function(lq)  # (b, c, 4, h/2, w/2)
+                        lq = lq_wt[:, :, 0, :, :]
+                        wavelet_list.append(lq_wt)
 
-                        gt, xlh, xhl, xhh =  wt_function(gt.cuda())
-                        wavelet_list_gt.append([gt, xlh, xhl, xhh])
+                        gt_wt = wt_function(gt)
+                        gt = gt_wt[:, :, 0, :, :]
+                        wavelet_list_gt.append(gt_wt)
 
-                
-                self.feed_data2({'lq':wavelet_list[-1][0], 'gt':gt0, 'gt_list':wavelet_list_gt})
+
+                self.feed_data2({'lq':lq, 'gt':gt0})
             else:
                 lq = val_data['lq']
                 self.feed_data(val_data)
             self.test()
             if dwt_levels-bs_j > 0:
-                wavelet_list_gt[-1][0] = self.output
+                # reconstruct: replace LL in last level with network output, then iwt up
+                out_cpu = self.output.cpu()
                 for i in range(len(wavelet_list_gt))[::-1]:
-                    xll, xlh, xhl, xhh = wavelet_list_gt[i]
-                    xll = iwt_function(xll, xlh, xhl, xhh)
-                    # print(xll.shape)
-                self.output = xll
+                    wt_coeff = wavelet_list_gt[i].clone()
+                    wt_coeff[:, :, 0, :, :] = out_cpu
+                    out_cpu = iwt_function(wt_coeff)
+                self.output = out_cpu
 
             sr_img = tensor2img(self.output)
             metric_data = [img2tensor(sr_img).unsqueeze(0) / 255, self.gt]
